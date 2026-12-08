@@ -1,0 +1,119 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Portal{% endblock %} | MIHL members portal</title>
+<link rel="icon" href="{% static 'img/favicon.ico' %}" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="{% static 'img/favicon-32.png' %}">
+<link rel="apple-touch-icon" href="{% static 'img/apple-touch-icon.png' %}">
+<link rel="stylesheet" href="{% static 'css/app.css' %}?v=20261107">
+</head>
+<body>
+{% with current=request.resolver_match.url_name %}
+<aside class="side" id="side" aria-label="Portal menu">
+  <a class="brand" href="{% url 'dashboard' %}"><img src="{% static 'img/logo.png' %}" alt="" width="36" height="32"><span>MIHL<b>.</b></span></a>
+  <div class="who">
+    <span class="avatar">{{ user.first_name|first|upper }}{{ user.last_name|first|upper }}</span>
+    <div>
+      <strong>{{ user.get_full_name|default:user.email }}</strong>
+      <small>{{ user.role_label }}</small>
+    </div>
+  </div>
+
+  <nav class="menu">
+    <h4>Main</h4>
+    <a href="{% url 'dashboard' %}"{% if current == 'dashboard' %} class="on" aria-current="page"{% endif %}>{% include "_icon.html" with n="grid" %}Dashboard</a>
+    {% if user.application %}
+      <a href="{% url 'application_detail' %}"{% if current == 'application_detail' or current == 'application_edit' %} class="on" aria-current="page"{% endif %}>{% include "_icon.html" with n="file" %}My application</a>
+    {% elif not user.has_staff_role %}
+      <a href="{% url 'choose_type' %}"{% if current == 'choose_type' or current == 'apply' %} class="on" aria-current="page"{% endif %}>{% include "_icon.html" with n="plus" %}Start application</a>
+    {% endif %}
+    {% if user.can_use_feed %}
+      <a href="{% url 'feed' %}"{% if current == 'feed' or current == 'post_news' %} class="on" aria-current="page"{% endif %}>{% include "_icon.html" with n="news" %}Feed</a>
+    {% endif %}
+
+    <a href="{% url 'my_shares' %}"{% if current == 'my_shares' or current == 'share_start' or current == 'share_apply' or current == 'share_detail' or current == 'share_edit' %} class="on" aria-current="page"{% endif %}>{% include "_icon.html" with n="coins" %}Shares</a>
+
+    {% if user.is_approved_investor %}
+    <h4>Investor</h4>
+    <a href="{% url 'investor_dashboard' %}"{% if current == 'investor_dashboard' %} class="on" aria-current="page"{% endif %}>{% include "_icon.html" with n="pie" %}Portfolio</a>
+    <a href="{% url 'vault' %}"{% if current == 'vault' %} class="on" aria-current="page"{% endif %}>{% include "_icon.html" with n="file" %}Document vault</a>
+    <a href="{% url 'capital' %}"{% if current == 'capital' %} class="on" aria-current="page"{% endif %}>{% include "_icon.html" with n="coins" %}Capital and funding</a>
+    <a href="{% url 'my_applications' %}"{% if current == 'my_applications' or current == 'vacancy_detail' %} class="on" aria-current="page"{% endif %}>{% include "_icon.html" with n="list" %}My applications</a>
+    {% endif %}
+
+    {% if user.is_approved_member %}
+    <h4>Careers</h4>
+    <a href="{% url 'job_board' %}"{% if current == 'job_board' or current == 'vacancy_detail' %} class="on" aria-current="page"{% endif %}>{% include "_icon.html" with n="briefcase" %}Job board</a>
+    <a href="{% url 'my_applications' %}"{% if current == 'my_applications' %} class="on" aria-current="page"{% endif %}>{% include "_icon.html" with n="list" %}My applications</a>
+    <a href="{% url 'member_profile' %}"{% if current == 'member_profile' %} class="on" aria-current="page"{% endif %}>{% include "_icon.html" with n="user" %}My profile</a>
+    {% endif %}
+
+    {% if user.has_staff_role %}
+    <h4>Administration</h4>
+    {% if user.is_board %}<a href="{% url 'board_overview' %}"{% if current == 'board_overview' %} class="on" aria-current="page"{% endif %}>{% include "_icon.html" with n="pie" %}Board overview</a>{% endif %}
+    {% if user.is_board %}<a href="{% url 'expenses_list' %}"{% if current == 'expenses_list' %} class="on" aria-current="page"{% endif %}>{% include "_icon.html" with n="coins" %}Expenses</a>{% endif %}
+    {% if user.is_reviewer %}<a href="{% url 'review_queue' %}"{% if current == 'review_queue' or current == 'review_detail' %} class="on" aria-current="page"{% endif %}>{% include "_icon.html" with n="shield" %}Review queue</a>{% endif %}
+    {% if user.is_reviewer or user.is_board %}<a href="{% url 'members_directory' %}"{% if current == 'members_directory' %} class="on" aria-current="page"{% endif %}>{% include "_icon.html" with n="user" %}Members</a>{% endif %}
+    {% if user.is_recruiter %}
+      <a href="{% url 'openings_manage' %}"{% if current == 'openings_manage' or current == 'opening_create' or current == 'opening_edit' %} class="on" aria-current="page"{% endif %}>{% include "_icon.html" with n="briefcase" %}Openings</a>
+      <a href="{% url 'ats_pipeline' %}"{% if current == 'ats_pipeline' or current == 'ats_detail' %} class="on" aria-current="page"{% endif %}>{% include "_icon.html" with n="kanban" %}Hiring pipeline</a>
+    {% endif %}
+    {% if user.is_reviewer or user.is_board %}<a href="{% url 'share_register' %}"{% if current == 'share_register' %} class="on" aria-current="page"{% endif %}>{% include "_icon.html" with n="coins" %}Share applications</a>{% endif %}
+    {% if user.can_post_news %}<a href="{% url 'post_news' %}"{% if current == 'post_news' %} class="on" aria-current="page"{% endif %}>{% include "_icon.html" with n="news" %}Post news</a>{% endif %}
+    {% if user.is_superuser %}
+      <a href="{% url 'control_home' %}"{% if current == 'control_home' %} class="on" aria-current="page"{% endif %}>{% include "_icon.html" with n="sliders" %}Control panel</a>
+      <a href="/admin/">{% include "_icon.html" with n="sliders" %}Admin site</a>
+    {% endif %}
+    {% endif %}
+
+    <h4>Website</h4>
+    <a href="{% url 'home' %}">{% include "_icon.html" with n="home" %}Home</a>
+    <a href="{% url 'about' %}">{% include "_icon.html" with n="globe" %}About</a>
+    <a href="{% url 'investment' %}">{% include "_icon.html" with n="coins" %}Investment</a>
+    <a href="{% url 'services' %}">{% include "_icon.html" with n="briefcase" %}Services</a>
+  </nav>
+
+  <form class="logout" method="post" action="{% url 'logout' %}">{% csrf_token %}
+    <button type="submit">{% include "_icon.html" with n="logout" %}Log out</button>
+  </form>
+</aside>
+<div class="scrim" id="scrim"></div>
+
+<div class="shell">
+  <header class="topbar">
+    <button class="toggle" id="toggle" type="button" aria-label="Open menu" aria-controls="side" aria-expanded="false">{% include "_icon.html" with n="menu" %}</button>
+    <span class="grow"></span>
+    <a class="tlink" href="{% url 'home' %}">{% include "_icon.html" with n="globe" %}Public site</a>
+    <span class="tuser"><span class="avatar">{{ user.first_name|first|upper }}{{ user.last_name|first|upper }}</span><span>{{ user.first_name|default:user.email }}</span></span>
+  </header>
+
+  <main class="content">
+    {% if messages %}<div class="msgs">{% for m in messages %}<p class="msg {{ m.tags }}">{{ m }}</p>{% endfor %}</div>{% endif %}
+    <div class="pagehead">
+      <h1>{% block page_title %}Dashboard{% endblock %}</h1>
+      <div class="crumb"><a href="{% url 'dashboard' %}">Portal</a><span>{% block crumb %}Dashboard{% endblock %}</span></div>
+    </div>
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="appfoot">
+    <span><a href="{% url 'about' %}">About</a><a href="{% url 'services' %}">Services</a><a href="mailto:info@morobeinvestment.com.pg">Support</a></span>
+    <span>© Morobe Investment Holdings Limited · +675 4720073 · Mon-Fri 8:30 AM - 5:00 PM</span>
+  </footer>
+</div>
+{% endwith %}
+<script>
+(function(){
+  var b=document.body,t=document.getElementById('toggle'),s=document.getElementById('scrim');
+  function set(o){b.classList.toggle('menu-open',o);t.setAttribute('aria-expanded',o?'true':'false');}
+  t.addEventListener('click',function(){set(!b.classList.contains('menu-open'));});
+  s.addEventListener('click',function(){set(false);});
+  document.querySelectorAll('.chart-wrap').forEach(function(w){w.scrollLeft=w.scrollWidth;});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape')set(false);});
+})();
+</script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

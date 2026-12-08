@@ -1,0 +1,46 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Apply{% endblock %} | MIHL members portal</title>
+<link rel="icon" href="{% static 'img/favicon.ico' %}" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="{% static 'img/favicon-32.png' %}">
+<link rel="apple-touch-icon" href="{% static 'img/apple-touch-icon.png' %}">
+<link rel="stylesheet" href="{% static 'css/apply.css' %}">
+<style>:root{--hero-img:url("{% static 'img/wafi-golpu.jpg' %}")}</style>
+</head>
+<body>
+<div class="overflow-hidden">
+  <div class="logo">
+    <a href="{% url 'dashboard' %}"><span class="logo-icon"><img src="{% static 'img/logo.png' %}" alt="" width="46" height="41"></span><span class="logo-text">MIHL<b>.</b></span></a>
+  </div>
+  <div class="split">
+    <div class="left-section">
+      <div class="left-section-inner">
+        <article>
+          <div class="main-heading"><span class="highlighted">{% block lead %}{% endblock %}</span> {% block heading %}{% endblock %}</div>
+          <div class="left-section-text">{% block intro %}{% endblock %}</div>
+        </article>
+        <div class="client-area">
+          <h5>{% block needs_title %}What you will need{% endblock %}</h5>
+          <ul class="needs">{% block needs %}{% endblock %}</ul>
+        </div>
+        <div class="signup-btn">
+          <div class="label"><label>or</label></div>
+          <a class="btn-out" href="{% url 'dashboard' %}">{% include "forms/_svg.html" with n="home" %}Back to my portal</a>
+        </div>
+      </div>
+    </div>
+    <div class="right-section">
+      <div class="right-section-inner">
+        {% if messages %}<div class="msgs">{% for m in messages %}<p class="msg {{ m.tags }}">{{ m }}</p>{% endfor %}</div>{% endif %}
+        <div class="step-counter" id="stepper" aria-label="Progress"></div>
+        {% block form %}{% endblock %}
+      </div>
+    </div>
+  </div>
+</div>
+<script src="{% static 'js/apply.js' %}"></script>
+</body>
+</html>

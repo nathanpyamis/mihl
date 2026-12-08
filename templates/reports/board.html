@@ -1,0 +1,62 @@
+{% extends "app_base.html" %}
+{% load humanize money static %}
+{% block title %}Board overview{% endblock %}
+{% block page_title %}Board overview{% endblock %}
+{% block crumb %}Board overview{% endblock %}
+{% block content %}
+<div class="kpis">
+  <div class="kpi"><span class="ico">{% include "_icon.html" with n="clock" %}</span><span class="lbl">Members and applicants</span><strong>{{ members.total }}</strong><a class="more" href="{% url 'members_directory' %}">Open member lists</a></div>
+  <div class="kpi"><span class="ico g">{% include "_icon.html" with n="check" %}</span><span class="lbl">Approved</span><strong>{{ members.approved }}</strong></div>
+  <div class="kpi"><span class="ico b">{% include "_icon.html" with n="file" %}</span><span class="lbl">Waiting for review</span><strong>{{ members.waiting }}</strong></div>
+  <div class="kpi"><span class="ico r">{% include "_icon.html" with n="x" %}</span><span class="lbl">Not approved</span><strong>{{ members.not_approved }}</strong></div>
+</div>
+
+{% include "reports/_finance.html" %}
+
+<section class="box">
+  <div class="box-h"><h2>Share applications</h2><a href="{% url 'share_register' %}">Open the register</a></div>
+  <div class="box-b">
+    <div class="figs">
+      <div class="fig"><strong>{{ shares.waiting }}</strong><span class="muted">Waiting for the Board</span></div>
+      <div class="fig"><strong>{{ shares.approved }}</strong><span class="muted">Approved</span></div>
+      <div class="fig"><strong>{{ shares.shares_committed }}</strong><span class="muted">Shares approved</span></div>
+      <div class="fig"><strong>{{ shares.value_committed|kina:0 }}</strong><span class="muted">Value approved</span></div>
+      <div class="fig"><strong>{{ shares.value_paid|kina:0 }}</strong><span class="muted">Paid in ({{ shares.paid }})</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="box">
+  <div class="box-h"><h2>Largest investors</h2><span class="muted">{{ finance.investors }} with holdings</span></div>
+  <div class="tbl"><table>
+    <thead><tr><th>Investor</th><th>Invested</th><th>Current value</th></tr></thead>
+    <tbody>{% for r in finance.top %}<tr><td>{{ r.name }}</td><td>{{ r.invested|kina:0 }}</td><td>{{ r.value|kina:0 }}</td></tr>
+    {% empty %}<tr><td colspan="3" class="muted">No holdings recorded yet.</td></tr>{% endfor %}</tbody>
+  </table></div>
+</section>
+
+<section class="box">
+  <div class="box-h"><h2>Members by category (approved)</h2><a href="{% url 'members_directory' %}">Filter and download</a></div>
+  <div class="tbl"><table>
+    <thead><tr><th>Category</th><th>Investors</th><th>Job applicants</th><th>Waiting for review</th></tr></thead>
+    <tbody>{% for c in per_category %}<tr><td>{{ c.name }}</td><td>{{ c.investors }}</td><td>{{ c.job }}</td><td>{{ c.waiting }}</td></tr>{% endfor %}</tbody>
+  </table></div>
+</section>
+
+<section class="box">
+  <div class="box-h"><h2>Recruitment</h2></div>
+  <div class="box-b">
+    <div class="figs">
+      <div class="fig"><strong>{{ recruitment.open }}</strong><span class="muted">Open openings</span></div>
+      <div class="fig"><strong>{{ recruitment.closed }}</strong><span class="muted">Closed</span></div>
+      <div class="fig"><strong>{{ recruitment.applications }}</strong><span class="muted">Applications</span></div>
+      <div class="fig"><strong>{{ recruitment.hired }}</strong><span class="muted">Hired</span></div>
+    </div>
+  </div>
+  <div class="tbl"><table>
+    <thead><tr><th>Stage</th><th>People</th></tr></thead>
+    <tbody>{% for label, n in recruitment.funnel %}<tr><td>{{ label }}</td><td>{{ n }}</td></tr>{% endfor %}</tbody>
+  </table></div>
+</section>
+{% endblock %}
+{% block scripts %}<script src="{% static 'js/finance.js' %}" defer></script>{% endblock %}

@@ -1,0 +1,25 @@
+{% extends "app_base.html" %}
+{% block title %}Control panel{% endblock %}
+{% block page_title %}Control panel{% endblock %}
+{% block crumb %}Control panel{% endblock %}
+{% block content %}
+<div class="grid2">
+  {% if is_reviewer %}
+  <div class="card"><h2>Onboarding review</h2><p>{{ pending_onboarding }} application{{ pending_onboarding|pluralize }} waiting for a decision.</p><a class="btn" href="{% url 'review_queue' %}">Review queue</a> <a class="btn ghost" href="{% url 'members_directory' %}">Member lists</a></div>
+  {% endif %}
+  {% if is_recruiter %}
+  <div class="card"><h2>Recruiting</h2><p>{{ new_applications }} new application{{ new_applications|pluralize }} · {{ open_vacancies }} open opening{{ open_vacancies|pluralize }}.</p>
+    <a class="btn" href="{% url 'openings_manage' %}">Openings</a> <a class="btn ghost" href="{% url 'ats_pipeline' %}">Hiring pipeline</a></div>
+  {% endif %}
+  {% if is_board %}
+  <div class="card"><h2>Board</h2><p>Performance, finance and members at a glance.</p><a class="btn" href="{% url 'board_overview' %}">Board overview</a></div>
+  {% endif %}
+  {% if is_superuser %}
+  <div class="card"><h2>Investors</h2><p>{{ pending_deposits }} deposit{{ pending_deposits|pluralize }} waiting for confirmation.</p>
+    <a class="btn" href="/admin/investors/deposit/?status__exact=pending">Confirm deposits</a>
+    <p class="muted">Add holdings, statements and capital calls in the admin site.</p>
+    <a class="btn ghost" href="/admin/investors/holding/">Holdings</a> <a class="btn ghost" href="/admin/investors/vaultdocument/">Vault</a></div>
+  <div class="card"><h2>Users and groups</h2><p>Create the groups <strong>Reviewers</strong>, <strong>Recruiters</strong> and <strong>Board</strong> (they are created for you on setup) and add users to them.</p><a class="btn ghost" href="/admin/auth/group/">Groups</a> <a class="btn ghost" href="/admin/accounts/user/">Users</a> <a class="btn ghost" href="/admin/">Admin site</a></div>
+  {% endif %}
+</div>
+{% endblock %}

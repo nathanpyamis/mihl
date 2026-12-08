@@ -1,0 +1,5 @@
+<div class="kpis">
+  <div class="kpi"><span class="ico">{% include "_icon.html" with n="briefcase" %}</span><span class="lbl">Open openings</span><strong>{{ recruiter.open }}</strong><a class="more" href="{% url 'openings_manage' %}">Manage openings</a></div>
+  <div class="kpi"><span class="ico b">{% include "_icon.html" with n="clock" %}</span><span class="lbl">New applicants</span><strong>{{ recruiter.new }}</strong><a class="more" href="{% url 'ats_pipeline' %}">Open pipeline</a></div>
+  <div class="kpi"><span class="ico g">{% include "_icon.html" with n="list" %}</span><span class="lbl">All applications</span><strong>{{ recruiter.total }}</strong></div>
+</div>

@@ -1,0 +1,86 @@
+{% extends "forms/split_base.html" %}
+{% block title %}{% if editing %}Edit application{% else %}Apply{% endif %}{% endblock %}
+{% block lead %}{% if form.courses_json %}Apply to join the{% else %}Invest with{% endif %}{% endblock %}
+{% block heading %}{% if form.courses_json %}MIHL team{% else %}Morobe Investment Holdings{% endif %}{% endblock %}
+{% block intro %}{% if form.courses_json %}Tell us about yourself and the course or trade you are applying in. It takes a few short steps, and you can come back to edit until the reviewers start.{% else %}Tell us how you want to invest. It takes a few short steps. The reviewers read your application and ask for more if they need it.{% endif %}{% endblock %}
+{% block needs %}
+  <li>{% include "forms/_svg.html" with n="check" %}{{ required_help }}</li>
+  <li>{% include "forms/_svg.html" with n="check" %}Documents must be PDF files under 5 MB.</li>
+  <li>{% include "forms/_svg.html" with n="check" %}Your details are encrypted and seen only by the reviewers.</li>
+{% endblock %}
+{% block form %}
+<form method="post" enctype="multipart/form-data" novalidate id="steps" data-wizard>
+  {% csrf_token %}
+  {% if form.non_field_errors %}<p class="err">{{ form.non_field_errors }}</p>{% endif %}
+  <div class="wrapper show-section">
+
+    <section class="steps step-1" data-title="Field">
+      <div class="steps-inner">
+        <div class="main-heading"><span class="highlighted">{% if form.courses_json %}Choose your{% else %}Choose your{% endif %}</span> {% if form.courses_json %}field{% else %}interests{% endif %}</div>
+        <p class="sub">Tick every line of MIHL business that fits you.</p>
+        <div class="field-group{% if form.categories.errors %} has-error{% endif %}">
+          <div class="jobs-list" data-carousel data-min-checked="1">
+            {% for c in form.categories %}
+            <div class="job-single">
+              <input type="checkbox" name="categories" value="{{ c.data.value }}" id="cat{{ c.data.value }}"{% if c.data.selected %} checked{% endif %}>
+              <label for="cat{{ c.data.value }}"><span class="badge-ic">{{ c.choice_label|slice:":2" }}</span><span class="name">{{ c.choice_label }}</span></label>
+            </div>
+            {% endfor %}
+          </div>
+          <div class="carousel-indicators" data-indicators></div>
+          {% for e in form.categories.errors %}<p class="err">{{ e }}</p>{% endfor %}
+        </div>
+        <div class="next-prev"><span></span><button type="button" class="next">Next Step{% include "forms/_svg.html" with n="right" %}</button></div>
+      </div>
+    </section>
+
+    <section class="steps step-2" data-title="{% if form.courses_json %}Course{% else %}Investment{% endif %}">
+      <div class="steps-inner">
+        <div class="main-heading"><span class="highlighted">{% if form.courses_json %}Your course{% else %}Your{% endif %}</span> {% if form.courses_json %}or trade{% else %}investment{% endif %}</div>
+        {% if form.courses_json %}<script type="application/json" id="courses-data">{{ form.courses_json }}</script>{% endif %}
+        <div class="scroll-form">
+          {% for field in form.specific_fields %}{% include "forms/_tfield.html" %}{% endfor %}
+        </div>
+        <div class="next-prev"><button type="button" class="prev" aria-label="Back">{% include "forms/_svg.html" with n="left" %}</button><button type="button" class="next">Next Step{% include "forms/_svg.html" with n="right" %}</button></div>
+      </div>
+    </section>
+
+    <section class="steps step-3" data-title="Details">
+      <div class="steps-inner">
+        <div class="main-heading"><span class="highlighted">Your</span> details</div>
+        <div class="scroll-form">
+          {% for field in form.common_fields %}{% include "forms/_tfield.html" %}{% endfor %}
+        </div>
+        <div class="next-prev"><button type="button" class="prev" aria-label="Back">{% include "forms/_svg.html" with n="left" %}</button><button type="button" class="next">Next Step{% include "forms/_svg.html" with n="right" %}</button></div>
+      </div>
+    </section>
+
+    <section class="steps step-4" data-title="Documents">
+      <div class="steps-inner">
+        <div class="main-heading"><span class="highlighted">Upload your</span> documents</div>
+        <p class="sub">PDF only. Required: {{ required_help }}</p>
+        <div class="scroll-form">
+          {{ formset.management_form }}
+          {% for err in formset.non_form_errors %}<p class="err">{{ err }}</p>{% endfor %}
+          {% for dform in formset %}
+          <div class="docrow{% if dform.errors %} has-error{% endif %}">
+            {% for hidden in dform.hidden_fields %}{{ hidden }}{% endfor %}
+            {% if dform.non_field_errors %}<p class="err">{{ dform.non_field_errors }}</p>{% endif %}
+            {% with field=dform.doc_type %}{% include "forms/_tfield.html" %}{% endwith %}
+            {% if dform.instance.pk %}<p class="current">Current file: <a href="{% url 'document_download' dform.instance.pk %}" target="_blank" rel="noopener">{{ dform.instance.original_name|default:"View PDF" }}</a>. Choose a new file to replace it.</p>{% endif %}
+            <div class="upload">
+              <label for="{{ dform.file.id_for_label }}"><span class="text">{% include "forms/_svg.html" with n="cloud" %}Browse <span>file to upload</span></span><span class="picked" data-picked></span>{{ dform.file }}</label>
+            </div>
+            {% for e in dform.file.errors %}<p class="err">{{ e }}</p>{% endfor %}
+            {% if dform.instance.pk %}<label class="check">{{ dform.DELETE }} Remove this document</label>{% endif %}
+          </div>
+          {% endfor %}
+          <span class="supported-file">Supported file format: PDF | up to 5 MB each</span>
+          <div class="terms"><div class="agree-terms"><input type="checkbox" id="confirm" required><label for="confirm">I confirm the information I have given is correct.</label></div></div>
+        </div>
+        <div class="next-prev"><button type="button" class="prev" aria-label="Back">{% include "forms/_svg.html" with n="left" %}</button><button type="submit" class="apply">{% if editing %}Save changes{% else %}Submit application{% endif %}{% include "forms/_svg.html" with n="right" %}</button></div>
+      </div>
+    </section>
+  </div>
+</form>
+{% endblock %}

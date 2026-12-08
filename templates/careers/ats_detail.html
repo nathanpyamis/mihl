@@ -1,0 +1,54 @@
+{% extends "app_base.html" %}
+{% load money %}
+{% block title %}{{ member.full_name }}{% endblock %}
+{% block page_title %}{{ member.full_name }}{% endblock %}
+{% block crumb %}{{ member.full_name }}{% endblock %}
+{% block content %}
+<p><a href="{% url 'ats_pipeline' %}">Back to the pipeline</a></p>
+<p><span class="badge">{{ application.get_stage_display }}</span>
+   <span class="muted">for {{ application.vacancy.title }} ({{ application.vacancy.department.name }}){% if average %} · average score {{ average }}/15{% endif %}</span></p>
+
+<div class="cols">
+  <div>
+    <div class="card"><h2>Candidate</h2>
+      <dl>{% for label, value in rows %}<dt>{{ label }}</dt><dd>{{ value|linebreaksbr }}</dd>{% endfor %}</dl>
+      <p class="muted">Account: {{ member.applicant.email }}. Opening this page is logged.</p>
+    </div>
+    {% if application.proposed_amount %}<div class="card"><h2>Proposed investment</h2><p>{{ application.proposed_amount|kina }}</p></div>{% endif %}
+    {% if application.cover_note %}<div class="card"><h2>Cover note</h2>{{ application.cover_note|linebreaks }}</div>{% endif %}
+    <div class="card"><h2>Documents</h2>
+      <ul>{% for d in documents %}<li>{{ d.get_doc_type_display }}: <a href="{% url 'document_download' d.pk %}" target="_blank" rel="noopener">{{ d.original_name|default:"View PDF" }}</a></li>{% empty %}<li>No documents.</li>{% endfor %}</ul>
+    </div>
+    {% if not member.is_job %}<p class="muted">Investor documents are handled by the reviewers and are not shown here.</p>{% endif %}
+    <div class="card"><h2>Portfolio links</h2>
+      <ul>{% for l in links %}<li><a href="{{ l.url }}" target="_blank" rel="noopener noreferrer">{{ l.label }}</a></li>{% empty %}<li class="muted">No links.</li>{% endfor %}</ul>
+    </div>
+  </div>
+
+  <div>
+    <div class="card"><h2>Move candidate</h2>
+      <form method="post">{% csrf_token %}<input type="hidden" name="action" value="stage">
+        {% for field in stage_form %}{% include "_field.html" %}{% endfor %}
+        <button class="btn small" type="submit">Move</button></form>
+      {% if history %}<div class="vote"><strong>History</strong>
+        {% for h in history %}<p class="muted">{{ h.created_at|date:"j M Y H:i" }}: {{ h.get_from_stage_display }} to {{ h.get_to_stage_display }} by {{ h.changed_by|default:"unknown" }}</p>{% endfor %}</div>{% endif %}
+    </div>
+
+    <div class="card"><h2>Score this resume</h2>
+      <p class="muted">Each criterion is 1 (weak) to 5 (strong). You can change your score later.</p>
+      <form method="post" novalidate>{% csrf_token %}<input type="hidden" name="action" value="score">
+        {% for field in score_form %}{% include "_field.html" %}{% endfor %}
+        <button class="btn small" type="submit">Save score</button></form>
+      {% for sc in scores %}<div class="vote"><strong>{{ sc.scorer }}</strong>: {{ sc.total }}/15 <span class="muted">(skills {{ sc.skills }}, experience {{ sc.experience }}, education {{ sc.education }})</span>{% if sc.comment %}<p>{{ sc.comment }}</p>{% endif %}</div>{% endfor %}
+    </div>
+
+    <div class="card"><h2>Internal notes</h2>
+      <p class="muted">Only the hiring team sees these. Candidates never do.</p>
+      <form method="post" novalidate>{% csrf_token %}<input type="hidden" name="action" value="note">
+        {% for field in note_form %}{% include "_field.html" %}{% endfor %}
+        <button class="btn small" type="submit">Add note</button></form>
+      {% for n in notes %}<div class="vote"><strong>{{ n.author }}</strong> <span class="muted">{{ n.created_at|date:"j M Y H:i" }}</span><p>{{ n.body|linebreaksbr }}</p></div>{% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

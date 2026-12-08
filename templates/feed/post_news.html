@@ -1,0 +1,14 @@
+{% extends "app_base.html" %}
+{% block title %}Post news{% endblock %}
+{% block page_title %}Post news or a notice{% endblock %}
+{% block crumb %}<a href="{% url 'feed' %}">Feed</a> / Post{% endblock %}
+{% block content %}
+<form method="post" enctype="multipart/form-data" novalidate class="stack">
+  {% csrf_token %}
+  {% if form.non_field_errors %}<p class="err">{{ form.non_field_errors }}</p>{% endif %}
+  <p class="muted">Your name and the time are shown on the post.</p>
+  {% for field in form %}{% include "_field.html" %}{% endfor %}
+  <button class="btn" type="submit">Post</button>
+  <a class="btn ghost" href="{% url 'feed' %}">Cancel</a>
+</form>
+{% endblock %}

@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Log in | Morobe Investment Holdings Limited{% endblock %}
+{% block content %}
+<div class="auth"><div class="box">
+  <h1>Log in</h1>
+  <p class="muted">Welcome back to the MIHL membership portal.</p>
+  <form method="post" novalidate>
+    {% csrf_token %}
+    {% if form.non_field_errors %}<p class="err">{{ form.non_field_errors }}</p>{% endif %}
+    {% for field in form %}{% include "_field.html" %}{% endfor %}
+    <input type="hidden" name="next" value="{{ next }}">
+    <button class="btn" type="submit">Log in</button>
+  </form>
+  <p class="muted" style="margin-top:16px">New here? <a href="{% url 'signup' %}"><strong>Create an account</strong></a></p>
+</div></div>
+{% endblock %}

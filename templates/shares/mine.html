@@ -1,0 +1,16 @@
+{% extends "app_base.html" %}
+{% block title %}My share applications{% endblock %}
+{% block page_title %}Shares{% endblock %}
+{% block crumb %}Shares{% endblock %}
+{% block content %}
+<p><a class="btn" href="{% url 'share_start' %}">Apply to buy shares</a>
+  {% if user.is_reviewer or user.is_board %}<a class="btn ghost" href="{% url 'share_register' %}">Share applications register</a>{% endif %}</p>
+<div class="box tbl"><table>
+  <thead><tr><th>Reference</th><th>Type</th><th>Shares</th><th>Status</th><th>Sent</th><th></th></tr></thead>
+  <tbody>{% for s in applications %}
+    <tr><td>{{ s.reference }}</td><td>{{ s.get_kind_display }}</td><td>{{ s.number_of_shares }}</td>
+        <td><span class="badge {% if s.status == 'approved' or s.status == 'completed' %}approved{% elif s.status == 'disapproved' %}rejected{% endif %}">{{ s.get_status_display }}</span></td>
+        <td>{{ s.created_at|date:"j M Y" }}</td><td><a href="{% url 'share_detail' s.pk %}">Open</a></td></tr>
+  {% empty %}<tr><td colspan="6" class="muted">You have not applied to buy shares yet.</td></tr>{% endfor %}</tbody>
+</table></div>
+{% endblock %}

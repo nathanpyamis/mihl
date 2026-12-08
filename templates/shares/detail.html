@@ -1,0 +1,48 @@
+{% extends "app_base.html" %}
+{% block title %}{{ share.reference }}{% endblock %}
+{% block page_title %}Share application {{ share.reference }}{% endblock %}
+{% block crumb %}<a href="{% url 'my_shares' %}">Shares</a> / {{ share.reference }}{% endblock %}
+{% block content %}
+<p><span class="badge {% if share.status == 'approved' or share.status == 'completed' %}approved{% elif share.status == 'disapproved' %}rejected{% endif %}">{{ share.get_status_display }}</span>
+   <span class="muted">{{ share.get_kind_display }} · sent {{ share.created_at|date:"j M Y, H:i" }}</span></p>
+
+{% if share.applicant_id == user.pk %}
+  {% if share.status == "submitted" %}<p class="msg info">The Board has not decided yet. Please do not pay until you are approved.</p>
+  {% elif share.status == "approved" %}<p class="msg success">Approved. Visit the MIHL office for the account name and number, then pay by {{ share.payment_date|date:"j F Y" }}.</p>
+  {% elif share.status == "completed" %}<p class="msg success">Payment received. Thank you.</p>
+  {% elif share.status == "disapproved" %}<p class="msg error">This application was not approved.</p>{% endif %}
+{% endif %}
+
+<div class="card"><h2>Application</h2>
+  <dl>{% for label, value in rows %}<dt>{{ label }}</dt><dd>{{ value|linebreaksbr }}</dd>{% endfor %}</dl>
+</div>
+
+<div class="card"><h2>Official use only</h2>
+  <dl>
+    <dt>Approved or disapproved by MIHL</dt><dd>{% if share.status == "submitted" %}Waiting{% elif share.status == "disapproved" %}Not approved{% else %}Approved{% endif %}</dd>
+    <dt>Signed by</dt><dd>{% if share.decided_by %}{{ share.decided_by.get_full_name|default:share.decided_by.email }}{% else %}—{% endif %}</dd>
+    <dt>Date of approval granted</dt><dd>{% if share.decided_at and share.status != "disapproved" %}{{ share.decided_at|date:"j F Y" }}{% else %}—{% endif %}</dd>
+    {% if share.decision_note %}<dt>Note</dt><dd>{{ share.decision_note|linebreaksbr }}</dd>{% endif %}
+    {% if share.payment_confirmed_at %}<dt>Payment received</dt><dd>{{ share.payment_confirmed_at|date:"j F Y" }}</dd>{% endif %}
+  </dl>
+</div>
+
+<p><a class="btn ghost" href="{% url 'share_pdf' share.pk %}">Download the form (PDF)</a>
+  {% if share.applicant_id == user.pk and share.is_editable %}<a class="btn" href="{% url 'share_edit' share.pk %}">Edit application</a>{% endif %}</p>
+
+{% if can_decide and share.status == "submitted" and decision_form %}
+<div class="card"><h2>Board decision</h2>
+  <form method="post" action="{% url 'share_decide' share.pk %}" novalidate>{% csrf_token %}
+    {% for field in decision_form %}{% include "_field.html" %}{% endfor %}
+    <button class="btn" type="submit">Record decision</button>
+  </form>
+</div>
+{% elif can_decide and share.status == "approved" %}
+<div class="card"><h2>Payment</h2>
+  <form method="post" action="{% url 'share_decide' share.pk %}">{% csrf_token %}<input type="hidden" name="action" value="payment">
+    <p class="muted">Once the money has reached MIHL's account, record it here.</p>
+    <button class="btn" type="submit">Mark payment received</button>
+  </form>
+</div>
+{% endif %}
+{% endblock %}

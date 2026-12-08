@@ -1,0 +1,14 @@
+{% load ui %}{% with kind=field|widget_kind %}
+<div class="block{% if field.errors %} has-error{% endif %}">
+  {% if kind == "radio" %}
+    <div class="block_label">{% include "forms/_svg.html" with n=field.name|icon_for %}{{ field.label }}{% if field.field.required %} <b class="req">*</b>{% endif %}</div>
+    <div class="gender-row">{% for r in field %}{% if r.data.value != "" %}<div class="gender"><label for="{{ r.id_for_label }}">{{ r.choice_label }}</label>{{ r.tag }}</div>{% endif %}{% endfor %}</div>
+  {% else %}
+    <label class="tlabel" for="{{ field.id_for_label }}">{% include "forms/_svg.html" with n=field.name|icon_for %}{{ field.label }}{% if field.field.required %} <b class="req">*</b>{% endif %}</label>
+    {% if kind == "select" %}<div class="select_opt">{{ field }}<span></span></div>
+    {% else %}<div class="text_input{% if kind == 'textarea' %} area{% endif %}">{{ field }}</div>{% endif %}
+  {% endif %}
+  {% if field.help_text %}<small class="help">{{ field.help_text }}</small>{% endif %}
+  {% for e in field.errors %}<p class="err">{{ e }}</p>{% endfor %}
+</div>
+{% endwith %}

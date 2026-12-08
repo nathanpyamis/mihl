@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Services | Morobe Investment Holdings Limited{% endblock %}
+{% block content %}
+<div class="pagehero"><div class="w">
+  <p class="crumbs"><a href="{% url 'home' %}">Home</a> / Services</p>
+  <h1>Our Services</h1>
+  <p>{{ intro }}</p>
+</div></div>
+
+{% for s in services %}
+<section class="svc{% if forloop.counter|divisibleby:2 %} rev alt{% endif %}" id="{{ s.slug }}"><div class="w split">
+  <div>
+    <span class="tag">{{ s.title }}</span>
+    <h2>{{ s.heading }}</h2>
+    <p class="muted" style="font-weight:600">{{ s.tagline }}</p>
+    <p class="sub" style="max-width:none">{{ s.body }}</p>
+    <a class="btn" href="{% url 'investment' %}">Get started</a>
+  </div>
+  <div class="tile">
+    <h3>{{ s.title }}</h3>
+    <ul class="checks">{% for p in s.points %}<li>{{ p }}</li>{% endfor %}</ul>
+  </div>
+</div></section>
+{% endfor %}
+
+<div class="cta"><div class="w">
+  <h2>Ready to talk?</h2>
+  <p>Call <a class="m" href="tel:+6754720073">+675 4720073</a> or email <a class="m" href="mailto:info@morobeinvestment.com.pg">info@morobeinvestment.com.pg</a></p>
+  <div class="btns" style="justify-content:center"><a class="btn" href="{% url 'investment' %}">Apply through the portal</a></div>
+</div></div>
+{% endblock %}

@@ -1,0 +1,19 @@
+{% extends "app_base.html" %}
+{% block title %}Openings{% endblock %}
+{% block page_title %}Job openings{% endblock %}
+{% block crumb %}Openings{% endblock %}
+{% block content %}
+<p><a class="btn" href="{% url 'opening_create' %}">Post a new opening</a></p>
+<div class="box tbl"><table>
+  <thead><tr><th>Title</th><th>For</th><th>Status</th><th>Posted by</th><th>Closes</th><th>Applicants</th><th></th></tr></thead>
+  <tbody>{% for o in openings %}
+    <tr><td>{{ o.title }}<br><span class="muted">{{ o.department.name }} · {{ o.location }}</span></td>
+        <td>{{ o.get_audience_display }}</td>
+        <td><span class="badge {% if o.status == 'open' %}approved{% elif o.status == 'closed' %}rejected{% endif %}">{{ o.get_status_display }}</span></td>
+        <td>{{ o.posted_by.get_full_name|default:"MIHL" }}<br><span class="muted">{{ o.created_at|date:"j M Y, H:i" }}</span></td>
+        <td>{{ o.closes_on|date:"j M Y"|default:"No date" }}</td>
+        <td><a href="{% url 'ats_pipeline' %}?vacancy={{ o.pk }}">{{ o.applicant_count }}</a></td>
+        <td><a href="{% url 'opening_edit' o.pk %}">Edit</a></td></tr>
+  {% empty %}<tr><td colspan="7" class="muted">No openings yet.</td></tr>{% endfor %}</tbody>
+</table></div>
+{% endblock %}

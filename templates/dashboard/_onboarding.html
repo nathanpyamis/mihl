@@ -1,0 +1,10 @@
+<section class="box">
+  <div class="box-h"><h2>Your application</h2>
+    {% if application %}<a class="btn small" href="{% url 'application_detail' %}">View application</a>{% else %}<a class="btn small" href="{% url 'choose_type' %}">Start your application</a>{% endif %}
+  </div>
+  <div class="stepper">
+    {% for st in onboarding %}
+      <div class="st {{ st.state }}"><span class="n">{% if st.state == 'done' %}&#10003;{% else %}{{ st.n }}{% endif %}</span><strong>{{ st.title }}</strong><br><small>{{ st.note }}</small></div>
+    {% endfor %}
+  </div>
+</section>

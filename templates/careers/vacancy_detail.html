@@ -1,0 +1,30 @@
+{% extends "app_base.html" %}
+{% block title %}{{ vacancy.title }}{% endblock %}
+{% block page_title %}{{ vacancy.title }}{% endblock %}
+{% block crumb %}{{ vacancy.title }}{% endblock %}
+{% block content %}
+<p><a href="{% url 'feed' %}">Back to the feed</a></p>
+<p class="muted">Posted by {{ vacancy.posted_by.get_full_name|default:"MIHL" }} on {{ vacancy.created_at|date:"j M Y, H:i" }}{% if vacancy.closes_on %}. Applications close {{ vacancy.closes_on|date:"j M Y" }}{% endif %}</p>
+<p class="muted">{{ vacancy.department.name }} · {{ vacancy.location }} · {{ vacancy.get_level_display }} · {{ vacancy.get_employment_type_display }}{% if vacancy.closes_on %} · Closes {{ vacancy.closes_on|date:"j M Y" }}{% endif %}</p>
+<div class="card"><h2>About the role</h2>{{ vacancy.description|linebreaks }}</div>
+{% if vacancy.requirements %}<div class="card"><h2>Requirements</h2>{{ vacancy.requirements|linebreaks }}</div>{% endif %}
+
+<div class="card">
+  {% if existing %}
+    <h2>You applied for this role</h2>
+    <p>Status: <span class="badge">{{ existing.get_stage_display }}</span></p>
+  {% elif not has_cv %}
+    <h2>Add your resume and cover letter first</h2>
+    <p>Your profile needs both before you can apply.</p>
+    <a class="btn" href="{% url 'member_profile' %}">Open my profile</a>
+  {% else %}
+    <h2>{% if investor %}Apply as an investor{% else %}Apply{% endif %}</h2>
+    <p class="muted">{% if investor %}The recruiting team will see your interest and the amount you enter. Reviewers keep your documents.{% else %}The hiring team will see your profile, resume and cover letter.{% endif %}</p>
+    <form method="post" novalidate>
+      {% csrf_token %}
+      {% for field in form %}{% include "_field.html" %}{% endfor %}
+      <button class="btn" type="submit">Send application</button>
+    </form>
+  {% endif %}
+</div>
+{% endblock %}

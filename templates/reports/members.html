@@ -1,0 +1,49 @@
+{% extends "app_base.html" %}
+{% block title %}Members{% endblock %}
+{% block page_title %}Members{% endblock %}
+{% block crumb %}Members{% endblock %}
+{% block content %}
+<form method="get" class="stack" id="dirform">
+  <fieldset><legend>Categories</legend>
+    <p class="muted">Tick one or more. People in any ticked category are listed. Leave all blank for every category.</p>
+    <ul class="catgrid">
+      {% for c in categories %}<li><label><input type="checkbox" name="category" value="{{ c.slug }}"{% if c.slug in selected %} checked{% endif %}> {{ c.name }}</label></li>{% endfor %}
+    </ul>
+  </fieldset>
+  <div class="filters">
+    <label>Who
+      <select name="type">{% for value, label in type_choices %}<option value="{{ value }}"{% if filters.type == value %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
+    <label>List
+      <select name="list">{% for value, label in list_choices %}<option value="{{ value }}"{% if filters.list == value %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
+    <button class="btn small" type="submit">Show</button>
+  </div>
+</form>
+
+<section class="box">
+  <div class="box-h"><h2>{{ total }} {% if total == 1 %}person{% else %}people{% endif %}</h2>
+    <span class="downloads"><a class="btn small" href="?{{ query }}&download=pdf">Download PDF</a> <a class="btn small ghost" href="?{{ query }}&download=csv">Download CSV</a></span></div>
+  <p class="muted" style="padding:0 18px">{{ description }}</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Name</th><th>Type</th><th>Categories</th><th>Province</th><th>Status</th><th>Applied</th></tr></thead>
+    <tbody>{% for a in page %}
+      <tr><td>{{ a.full_name }}{% if a.organisation_name %}<br><span class="muted">{{ a.organisation_name }}</span>{% endif %}<br><span class="muted">{{ a.applicant.email }}</span></td>
+          <td>{{ a.get_application_type_display }}</td><td>{{ a.category_names|default:"—" }}</td><td>{{ a.get_province_display }}</td>
+          <td><span class="badge {{ a.status }}">{{ a.get_status_display }}</span></td><td>{{ a.created_at|date:"j M Y" }}</td></tr>
+    {% empty %}<tr><td colspan="6" class="muted">Nobody matches these filters.</td></tr>{% endfor %}</tbody>
+  </table></div>
+  {% if page.has_other_pages %}
+  <p class="pager">
+    {% if page.has_previous %}<a href="?{{ query }}&page={{ page.previous_page_number }}">Previous</a>{% endif %}
+    Page {{ page.number }} of {{ page.paginator.num_pages }}
+    {% if page.has_next %}<a href="?{{ query }}&page={{ page.next_page_number }}">Next</a>{% endif %}
+  </p>{% endif %}
+</section>
+
+<section class="box">
+  <div class="box-h"><h2>People in each category (this list)</h2></div>
+  <div class="tbl"><table>
+    <thead><tr><th>Category</th><th>People</th></tr></thead>
+    <tbody>{% for name, n in counts %}<tr><td>{{ name }}</td><td>{{ n }}</td></tr>{% endfor %}</tbody>
+  </table></div>
+</section>
+{% endblock %}

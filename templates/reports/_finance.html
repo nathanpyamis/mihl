@@ -1,0 +1,160 @@
+{% load humanize money %}
+{% with f=finance %}
+<section class="fin" aria-labelledby="fin-h">
+  <div class="fin-head">
+    <h2 id="fin-h">Finance</h2>
+    <span class="muted">{% if f.compare_date %}Changes are measured against the snapshot frozen on {{ f.compare_date|date:"j M Y" }}.{% else %}No frozen snapshot yet, so there is nothing to compare with.{% endif %}</span>
+  </div>
+
+  <div class="fin-top">
+    <article class="fin-card hero {% if f.gain > 0 %}pos{% elif f.gain < 0 %}neg{% else %}flat{% endif %}">
+      <span class="lbl">Portfolio value</span>
+      <strong class="big">{{ f.value|kina:0 }}</strong>
+      <div class="chips">
+        <span class="chip {% if f.gain > 0 %}up{% elif f.gain < 0 %}down{% else %}flat{% endif %} lg">
+          <svg class="ar" width="15" height="15" viewBox="0 0 24 24" aria-hidden="true">{% if f.gain < 0 %}<path d="M3 7l6 6 4-4 8 8M15 17h6v-6"/>{% elif f.gain > 0 %}<path d="M3 17l6-6 4 4 8-8M15 7h6v6"/>{% else %}<path d="M4 12h16"/>{% endif %}</svg>
+          <span class="sr">{% if f.gain < 0 %}loss{% else %}gain{% endif %} </span>{{ f.gain|kina_signed:0 }}{% if f.gain_pct is not None %} <span class="pc">({{ f.gain_pct|floatformat:1 }}%)</span>{% endif %}
+        </span>
+        <span class="since">over capital invested</span>
+      </div>
+      <div class="chips vs"><span class="since">Since last snapshot</span>{% include "reports/_delta.html" with d=f.d_value %}</div>
+      <dl class="meta">
+        <div><dt>Capital invested</dt><dd>{{ f.invested|kina:0 }}</dd></div>
+        <div><dt>Investors with holdings</dt><dd>{{ f.investors }}</dd></div>
+      </dl>
+    </article>
+
+    <article class="fin-card">
+      <span class="lbl">Committed by investors</span>
+      <strong class="num">{{ f.committed|kina:0 }}</strong>
+      <div class="foot">{% include "reports/_delta.html" with d=f.d_committed %}<span class="since">since last snapshot</span></div>
+    </article>
+    <article class="fin-card">
+      <span class="lbl">Paid in (confirmed)</span>
+      <strong class="num">{{ f.confirmed|kina:0 }}</strong>
+      <div class="foot">{% include "reports/_delta.html" with d=f.d_confirmed %}<span class="since">since last snapshot</span></div>
+    </article>
+    <article class="fin-card">
+      <span class="lbl">Still to be paid in</span>
+      <strong class="num">{{ f.outstanding|kina:0 }}</strong>
+      <div class="foot"><span class="chip {% if f.outstanding > 0 %}warn{% else %}up{% endif %}">{% if f.cash %}{{ f.cash.unpaid_pct|floatformat:0 }}% not yet paid{% else %}No commitments yet{% endif %}</span><span class="since">of all commitments</span></div>
+    </article>
+  </div>
+
+  <article class="fin-card wide">
+    <div class="fin-sub"><h3>Money in against commitments</h3>{% if f.cash %}<span class="muted">{{ f.cash.paid_pct|floatformat:0 }}% paid in</span>{% endif %}</div>
+    {% if f.cash %}
+    <div class="cashbar" role="img" aria-label="{{ f.cash.paid_pct }} percent confirmed, {{ f.cash.waiting_pct }} percent waiting, {{ f.cash.unpaid_pct }} percent not yet paid">
+      <span class="seg paid" style="width:{{ f.cash.paid_pct }}%"></span><span class="seg wait" style="width:{{ f.cash.waiting_pct }}%"></span><span class="seg open" style="width:{{ f.cash.unpaid_pct }}%"></span>
+    </div>
+    <ul class="cashkey">
+      <li><i class="dot paid"></i><span>Confirmed</span><b>{{ f.cash.paid|kina:0 }}</b></li>
+      <li><i class="dot wait"></i><span>Waiting for confirmation</span><b>{{ f.cash.waiting|kina:0 }}</b></li>
+      <li><i class="dot open"></i><span>Not yet paid</span><b>{{ f.cash.unpaid|kina:0 }}</b></li>
+      <li><i class="dot all"></i><span>Total committed</span><b>{{ f.committed|kina:0 }}</b></li>
+    </ul>
+    {% if f.cash.over %}<p class="note-warn">Confirmed deposits are more than the commitments recorded. Check the commitments.</p>{% endif %}
+    {% else %}<p class="empty">No commitments are recorded yet.</p>{% endif %}
+  </article>
+
+  <div class="fin-mid">
+    <article class="fin-card">
+      <div class="fin-sub">
+        <h3>Portfolio value trend</h3>
+        {% if f.trend_change %}<span class="chip {{ f.trend_change.dir }}"><svg class="ar" width="15" height="15" viewBox="0 0 24 24" aria-hidden="true">{% if f.trend_change.dir == 'down' %}<path d="M3 7l6 6 4-4 8 8M15 17h6v-6"/>{% elif f.trend_change.dir == 'up' %}<path d="M3 17l6-6 4 4 8-8M15 7h6v6"/>{% else %}<path d="M4 12h16"/>{% endif %}</svg><span class="sr">{{ f.trend_change.dir }} </span>{{ f.trend_change.amount|kina_signed:0 }}{% if f.trend_change.pct is not None %} <span class="pc">({{ f.trend_change.pct|floatformat:1 }}%)</span>{% endif %} over {{ f.trend_count }} points</span>{% endif %}
+      </div>
+      <div class="chart-wrap">
+      {% with c=f.trend %}{% if c %}
+        <svg class="trend" viewBox="0 0 {{ c.width }} {{ c.height }}" role="img" aria-label="Total portfolio value over time">
+          <g class="grid">{% for t in c.ticks %}<line x1="{{ c.left }}" x2="{{ c.right }}" y1="{{ t.y }}" y2="{{ t.y }}"/><text x="{{ c.tick_x }}" y="{{ t.y }}" text-anchor="end" dominant-baseline="middle">{{ t.label }}</text>{% endfor %}</g>
+          {% if not c.single %}<path class="area" d="{{ c.area }}"/><polyline class="ln" points="{{ c.line }}"/>{% endif %}
+          {% for d in c.dots %}<circle class="pt" cx="{{ d.x }}" cy="{{ d.y }}" r="4.5"><title>{{ d.label }}: {{ d.value|kina:0 }}</title></circle>{% if d.show %}<text class="xl" x="{{ d.x }}" y="{{ c.label_y }}" text-anchor="middle">{{ d.label }}</text>{% endif %}{% endfor %}
+        </svg>
+      {% else %}<p class="empty">The trend appears once valuations are recorded.</p>{% endif %}{% endwith %}
+      </div>
+      <p class="muted small">{% if f.trend_source == "frozen" %}Each point is a frozen snapshot, so past figures never change. The last point is today.{% else %}Drawn from the investors' recorded valuations. Freeze a snapshot below to lock the history.{% endif %}</p>
+    </article>
+
+    <article class="fin-card">
+      <div class="fin-sub"><h3>Value by asset class</h3></div>
+      {% if f.allocation %}
+      <div class="stack" role="img" aria-label="Share of portfolio value by asset class">{% for a in f.allocation %}<span style="width:{{ a.width }}%;background:{{ a.color }}" title="{{ a.label }} {{ a.pct }}%"></span>{% endfor %}</div>
+      <ul class="alloc-list">
+        {% for a in f.allocation %}<li><i class="dot" style="background:{{ a.color }}"></i><span class="nm">{{ a.label }}</span><span class="amt">{{ a.value|kina:0 }}</span><b class="pct">{{ a.pct|floatformat:1 }}%</b></li>{% endfor %}
+      </ul>
+      {% else %}<p class="empty">No approved holdings yet.</p>{% endif %}
+    </article>
+  </div>
+
+
+  <div class="fin-head spend-head">
+    <h2>Money out</h2>
+    <span class="muted"><a href="{% url 'expenses_list' %}">Open the expenses list</a>. Spending that goes up is shown in red.</span>
+  </div>
+  <div class="fin-top three">
+    <article class="fin-card">
+      <span class="lbl">Spent this month</span>
+      <strong class="num">{{ f.spend.month|kina:0 }}</strong>
+      <div class="foot">{% include "reports/_delta.html" with d=f.d_spend %}<span class="since">against last month ({{ f.spend.last_month|kina:0 }})</span></div>
+    </article>
+    <article class="fin-card">
+      <span class="lbl">Spent this year</span>
+      <strong class="num">{{ f.spend.year|kina:0 }}</strong>
+      <div class="foot"><span class="chip flat">{{ f.spend.count }} approved expense{{ f.spend.count|pluralize }}</span><span class="since">all time {{ f.spend.all|kina:0 }}</span></div>
+    </article>
+    <article class="fin-card">
+      <span class="lbl">Net cash: money in less money out</span>
+      <strong class="num {% if f.spend.net < 0 %}neg-text{% endif %}">{{ f.spend.net|kina:0 }}</strong>
+      <div class="foot"><span class="chip {% if f.spend.net < 0 %}down{% else %}up{% endif %}">{% if f.spend.net < 0 %}Spending is ahead of money in{% else %}Money in is ahead{% endif %}</span><span class="since">in {{ f.spend.money_in|kina:0 }}</span></div>
+    </article>
+  </div>
+  <div class="fin-mid">
+    <article class="fin-card">
+      <div class="fin-sub"><h3>Money in and money out by month</h3><span class="flowkey"><i class="dot paid"></i> In <i class="dot wait"></i> Out</span></div>
+      <div class="chart-wrap">
+      {% with c=f.flow %}{% if c %}
+        <svg class="trend flow" viewBox="0 0 {{ c.width }} {{ c.height }}" role="img" aria-label="Money in and money out for each of the last twelve months">
+          <g class="grid">{% for t in c.ticks %}<line x1="{{ c.left }}" x2="{{ c.right }}" y1="{{ t.y }}" y2="{{ t.y }}"/><text x="{{ c.tick_x }}" y="{{ t.y }}" text-anchor="end" dominant-baseline="middle">{{ t.label }}</text>{% endfor %}</g>
+          {% for b in c.bars %}<rect class="{{ b.kind }}" x="{{ b.x }}" y="{{ b.y }}" width="{{ b.w }}" height="{{ b.h }}" rx="3"><title>{{ b.label }} {{ b.kind }}: {{ b.value|kina:0 }}</title></rect>{% endfor %}
+          {% for l in c.labels %}{% if l.show %}<text class="xl" x="{{ l.x }}" y="{{ c.label_y }}" text-anchor="middle">{{ l.label }}</text>{% endif %}{% endfor %}
+        </svg>
+      {% endif %}{% endwith %}
+      </div>
+    </article>
+    <article class="fin-card">
+      <div class="fin-sub"><h3>Spending by category this year</h3></div>
+      {% if f.spend_breakdown %}
+      <div class="stack" role="img" aria-label="Share of spending by category">{% for a in f.spend_breakdown %}<span style="width:{{ a.width }}%;background:{{ a.color }}" title="{{ a.label }} {{ a.pct }}%"></span>{% endfor %}</div>
+      <ul class="alloc-list">{% for a in f.spend_breakdown %}<li><i class="dot" style="background:{{ a.color }}"></i><span class="nm">{{ a.label }}</span><span class="amt">{{ a.value|kina:0 }}</span><b class="pct">{{ a.pct|floatformat:1 }}%</b></li>{% endfor %}</ul>
+      {% else %}<p class="empty">No approved expenses this year yet.</p>{% endif %}
+    </article>
+  </div>
+
+  <div class="fin-ops">
+    <article class="fin-card">
+      <div class="fin-sub"><h3>Waiting for a second pair of eyes</h3></div>
+      <ul class="ops">
+        <li class="{% if f.approvals.deposits_to_approve %}hot{% endif %}"><span>Deposits waiting for approval</span><b>{{ f.approvals.deposits_to_approve }}</b></li>
+        <li class="{% if f.approvals.deposits_to_check %}hot{% endif %}"><span>Deposits not yet checked</span><b>{{ f.approvals.deposits_to_check }}</b></li>
+        <li class="{% if f.approvals.holdings_to_approve %}hot{% endif %}"><span>New holdings waiting for approval</span><b>{{ f.approvals.holdings_to_approve }}</b></li>
+        <li class="{% if f.approvals.valuations_to_approve %}hot{% endif %}"><span>New valuations waiting for approval</span><b>{{ f.approvals.valuations_to_approve }}</b></li>
+        <li class="{% if f.approvals.expenses_to_approve %}hot{% endif %}"><span>Expenses waiting for approval</span><b>{{ f.approvals.expenses_to_approve }}</b></li>
+      </ul>
+      <p class="muted small">Amounts count in the figures above only after a different person approves them.</p>
+    </article>
+
+    <article class="fin-card" id="reports" data-status-url="{% url 'board_report_status' %}">
+      <div class="fin-sub"><h3>Snapshots and reports</h3></div>
+      <p class="muted small">{% if f.latest_snapshot %}Last frozen snapshot: {{ f.latest_snapshot.period_end|date:"j M Y" }}.{% else %}No snapshot has been frozen yet.{% endif %}</p>
+      <div class="actions">
+        <form method="post" action="{% url 'board_report_request' %}">{% csrf_token %}<input type="hidden" name="kind" value="freeze"><button class="btn" type="submit">Freeze today's figures</button></form>
+        <form method="post" action="{% url 'board_report_request' %}">{% csrf_token %}<input type="hidden" name="kind" value="board_pdf"><button class="btn primary" type="submit">Create PDF report</button></form>
+      </div>
+      <ul class="jobs" id="jobs">
+        {% for j in f.jobs %}<li data-status="{{ j.status }}"><span class="st {{ j.status }}">{{ j.get_status_display }}</span><span class="nm">{{ j.get_kind_display }}</span><span class="muted">{{ j.created_at|date:"j M H:i" }}</span>{% if j.status == "done" and j.file %}<a href="{% url 'board_report_download' j.pk %}">Download</a>{% endif %}{% if j.error %}<span class="err">{{ j.error }}</span>{% endif %}</li>
+        {% empty %}<li class="muted">No reports yet.</li>{% endfor %}
+      </ul>
+    </article>
+  </div>
+</section>
+{% endwith %}

@@ -1,0 +1,36 @@
+{% extends "app_base.html" %}
+{% block title %}News and updates{% endblock %}
+{% block page_title %}News and updates{% endblock %}
+{% block crumb %}News and updates{% endblock %}
+{% block content %}
+{% if upcoming %}
+<div class="card"><h2>Upcoming shareholder meetings</h2>
+  {% for m in upcoming %}<p><strong>{{ m.title }}</strong><br>{{ m.meeting_at|date:"l j F Y, g:i a" }}{% if m.meeting_location %} · {{ m.meeting_location }}{% endif %}</p>{% endfor %}
+</div>
+{% endif %}
+<form method="get" class="filters">
+  <label>Show
+    <select name="kind">
+      <option value="">Everything</option>
+      {% for value, label in kinds %}<option value="{{ value }}"{% if kind == value %} selected{% endif %}>{{ label }}</option>{% endfor %}
+    </select>
+  </label>
+  <button class="btn small" type="submit">Filter</button>
+</form>
+{% for p in page %}
+<article class="card">
+  <p class="muted"><span class="badge">{{ p.get_kind_display }}</span> {{ p.published_at|date:"j M Y" }}</p>
+  <h2>{{ p.title }}</h2>
+  {% if p.kind == "meeting" and p.meeting_at %}<p><strong>{{ p.meeting_at|date:"l j F Y, g:i a" }}</strong>{% if p.meeting_location %} · {{ p.meeting_location }}{% endif %}</p>{% endif %}
+  <div>{{ p.body|linebreaks }}</div>
+  {% if p.attachment %}<p><a href="{% url 'news_attachment' p.pk %}">Download attachment (PDF)</a></p>{% endif %}
+</article>
+{% empty %}<p class="muted">No updates yet.</p>{% endfor %}
+{% if page.has_other_pages %}
+<p class="pager">
+  {% if page.has_previous %}<a href="?kind={{ kind }}&page={{ page.previous_page_number }}">Newer</a>{% endif %}
+  Page {{ page.number }} of {{ page.paginator.num_pages }}
+  {% if page.has_next %}<a href="?kind={{ kind }}&page={{ page.next_page_number }}">Older</a>{% endif %}
+</p>
+{% endif %}
+{% endblock %}

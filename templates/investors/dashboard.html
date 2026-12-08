@@ -1,0 +1,52 @@
+{% extends "app_base.html" %}
+{% load humanize money %}
+{% block title %}Portfolio{% endblock %}
+{% block page_title %}Your portfolio{% endblock %}
+{% block crumb %}Portfolio{% endblock %}
+{% block content %}
+<div class="stats">
+  <div class="stat"><span class="muted">Total capital invested</span><strong>{{ s.invested|kina:2 }}</strong></div>
+  <div class="stat"><span class="muted">Current value</span><strong>{{ s.value|kina:2 }}</strong></div>
+  <div class="stat"><span class="muted">Gain or loss</span>
+    <strong class="{% if s.gain >= 0 %}up{% else %}down{% endif %}">{{ s.gain|kina:2 }}{% if s.gain_pct is not None %} ({{ s.gain_pct|floatformat:1 }}%){% endif %}</strong></div>
+  <div class="stat"><span class="muted">Outstanding commitments</span><strong>{{ outstanding|kina:2 }}</strong>
+    <a href="{% url 'capital' %}">Capital and funding</a></div>
+</div>
+
+<div class="cols">
+  <div class="card"><h2>Performance</h2>
+    {% if s.chart %}
+      {% with c=s.chart %}
+      <svg viewBox="0 0 {{ c.width }} {{ c.height }}" role="img" aria-label="Portfolio value from {{ c.first.as_of|date:'j M Y' }} to {{ c.last.as_of|date:'j M Y' }}" class="chart">
+        <polyline points="{{ c.points }}" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+      </svg>
+      <p class="muted chart-labels"><span>{{ c.first.as_of|date:"j M Y" }}: {{ c.first.total_value|kina:0 }}</span><span>{{ c.last.as_of|date:"j M Y" }}: {{ c.last.total_value|kina:0 }}</span></p>
+      {% endwith %}
+    {% else %}
+      <p class="muted">The chart appears after two or more valuation dates are recorded.</p>
+    {% endif %}
+  </div>
+  <div class="card"><h2>Asset allocation</h2>
+    {% if s.allocation %}
+      <div class="alloc"><div class="donut" role="img" aria-label="Asset allocation" style="background: {{ s.donut }}"></div>
+      <ul class="legend">{% for a in s.allocation %}<li><i style="background: {{ a.color }}"></i>{{ a.label }} <strong>{{ a.pct }}%</strong></li>{% endfor %}</ul></div>
+    {% else %}<p class="muted">No holdings recorded yet.</p>{% endif %}
+  </div>
+</div>
+
+<div class="card"><h2>Holdings</h2>
+  <table>
+    <thead><tr><th>Holding</th><th>Asset class</th><th>Invested</th><th>Current value</th><th>As of</th></tr></thead>
+    <tbody>{% for h in s.holdings %}
+      <tr><td>{{ h.name }}</td><td>{{ h.get_asset_class_display }}</td><td>{{ h.amount_invested|kina:2 }}</td><td>{{ h.current_value|kina:2 }}</td><td>{{ h.as_of|date:"j M Y" }}</td></tr>
+    {% empty %}<tr><td colspan="5" class="muted">No holdings recorded yet.</td></tr>{% endfor %}</tbody>
+  </table>
+</div>
+
+{% if meetings %}
+<div class="card"><h2>Upcoming shareholder meetings</h2>
+  {% for m in meetings %}<p><strong>{{ m.title }}</strong><br>{{ m.meeting_at|date:"l j F Y, g:i a" }}{% if m.meeting_location %} · {{ m.meeting_location }}{% endif %}</p>{% endfor %}
+  <a href="{% url 'news' %}">All news and updates</a>
+</div>
+{% endif %}
+{% endblock %}

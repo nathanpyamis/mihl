@@ -1,0 +1,31 @@
+{% extends "app_base.html" %}
+{% block title %}Your application{% endblock %}
+{% block page_title %}Your application{% endblock %}
+{% block crumb %}Your application{% endblock %}
+{% block content %}
+<p><span class="badge {{ application.status }}">{{ application.get_status_display }}</span> <span class="muted">{{ application.get_application_type_display }}</span></p>
+
+{% if application.status == "info_requested" %}
+  <p class="msg warning">The review committee needs more from you. Read the message below, update your application and save to send it back.</p>
+{% elif application.status == "approved" %}
+  <p class="msg success">Your application has been approved. MIHL will contact you with the next steps.</p>
+{% elif application.status == "rejected" %}
+  <p class="msg error">Your application was not approved.</p>
+{% endif %}
+
+{% if notes %}
+<div class="card"><h2>Messages from the review committee</h2>
+  {% for n in notes %}<p>{{ n.message_to_applicant|linebreaksbr }}<br><span class="muted">{{ n.updated_at|date:"j M Y" }}</span></p>{% endfor %}
+</div>
+{% endif %}
+
+<div class="card"><h2>Details</h2>
+  <dl>{% for label, value in application.summary_rows %}<dt>{{ label }}</dt><dd>{{ value|linebreaksbr }}</dd>{% endfor %}</dl>
+</div>
+
+<div class="card"><h2>Documents</h2>
+  <ul>{% for d in documents %}<li>{{ d.get_doc_type_display }}: <a href="{% url 'document_download' d.pk %}" target="_blank" rel="noopener">{{ d.original_name|default:"View PDF" }}</a></li>{% empty %}<li>No documents.</li>{% endfor %}</ul>
+</div>
+
+{% if application.is_editable %}<a class="btn" href="{% url 'application_edit' %}">Edit application</a>{% endif %}
+{% endblock %}

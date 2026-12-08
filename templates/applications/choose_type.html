@@ -1,0 +1,24 @@
+{% extends "app_base.html" %}
+{% block title %}Apply{% endblock %}
+{% block page_title %}How do you want to apply?{% endblock %}
+{% block crumb %}Apply{% endblock %}
+{% block content %}
+<p class="muted">Choose how you want to apply. A job or investor application can’t be changed after you submit.</p>
+<div class="grid2">
+  <a class="card pick" href="{% url 'apply' 'job' %}">
+    <h2>Member (job applicant)</h2>
+    <p>Apply for a position with MIHL.</p>
+    <p class="muted">Documents: resume and cover letter.</p>
+  </a>
+  <a class="card pick" href="{% url 'apply' 'investor' %}">
+    <h2>Investor</h2>
+    <p>Apply to invest as an individual or a company.</p>
+    <p class="muted">Documents: proof of funds. Companies add their profile and IPA papers.</p>
+  </a>
+  <a class="card pick" href="{% url 'share_start' %}">
+    <h2>Buy shares</h2>
+    <p>Apply to buy MIHL shares as an individual or as a group or enterprise.</p>
+    <p class="muted">No documents needed. The Board approves before any payment.</p>
+  </a>
+</div>
+{% endblock %}

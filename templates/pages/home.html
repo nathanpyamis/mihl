@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="hero"><div class="w">
+  <h1>Building value through strategic investments</h1>
+  <p>Morobe Investment Holdings Limited is redefining participatory economic development in Morobe Province, in partnership with its people and landowners.</p>
+  <div class="btns"><a class="btn" href="{% url 'investment' %}">Invest with us</a><a class="btn o" href="{% url 'about' %}">About MIHL</a></div>
+</div></div>
+
+<div class="w"><div class="quick">
+  <a href="{% url 'investment' %}"><strong>Investment</strong><span>Apply through the membership portal</span></a>
+  <a href="{% url 'investment' %}#job"><strong>Job application</strong><span>Join the MIHL team</span></a>
+  <a href="{% url 'services' %}"><strong>Our services</strong><span>Management and advisory</span></a>
+  <a href="{% url 'login' %}"><strong>Membership</strong><span>Log in or create an account</span></a>
+</div></div>
+
+<section><div class="w">
+  <div class="head"><h2>Our business activities</h2><p class="sub">The main income generating activities across Morobe Province.</p></div>
+  <div class="grid g4">
+    {% for code, title, text in activities %}
+    <div class="tile"><div class="ic">{{ code }}</div><h3>{{ title }}</h3><p>{{ text|truncatewords:14 }}</p></div>
+    {% endfor %}
+  </div>
+  <p style="margin-top:28px"><a class="btn line" href="{% url 'about' %}">Read more about MIHL</a></p>
+</div></section>
+
+<section class="alt"><div class="w split">
+  <div>
+    <div class="head" style="margin-bottom:20px"><h2>Our mission</h2></div>
+    <p class="sub" style="max-width:none">{{ mission }}</p>
+    <a class="btn" href="{% url 'about' %}">Mission, vision and values</a>
+  </div>
+  <div class="panel"><h3>Public, private and community</h3><p>Rural Morobeans as productive partners in joint venture business, driving the rural economy and realizing the true economic potential of the province.</p></div>
+</div></section>
+
+<section><div class="w">
+  <div class="head"><h2>Our services</h2><p class="sub">Comprehensive investment solutions tailored to meet your specific needs and objectives.</p></div>
+  <div class="grid g4">
+    {% for s in services %}
+    <a class="tile" href="{% url 'services' %}#{{ s.slug }}"><h3>{{ s.title }}</h3><p>{{ s.tagline }}</p><span class="more">Learn more</span></a>
+    {% endfor %}
+  </div>
+</div></section>
+
+<section class="alt"><div class="w">
+  <div class="head"><h2>How membership works</h2><p class="sub">One account gives you access to the investor portal or the job board, once the review committee approves your application.</p></div>
+  <div class="grid g4 steps">
+    {% for title, text in steps %}<div class="step"><h3>{{ title }}</h3><p>{{ text }}</p></div>{% endfor %}
+  </div>
+</div></section>
+
+<section><div class="w faq">
+  <div><h2>Frequently asked questions</h2><p class="sub">Can’t find an answer? Call or email us.</p><a class="btn" href="{% url 'investment' %}">Apply now</a></div>
+  <div>
+    {% for q, a in faq %}<details{% if forloop.first %} open{% endif %}><summary>{{ q }}</summary><p>{{ a }}</p></details>{% endfor %}
+  </div>
+</div></section>
+
+<div class="cta"><div class="w">
+  <h2>Have a question? Call us.</h2>
+  <p><a class="t" href="tel:+6754720073">+675 4720073</a></p>
+  <p><a class="m" href="mailto:info@morobeinvestment.com.pg">info@morobeinvestment.com.pg</a></p>
+</div></div>
+{% endblock %}

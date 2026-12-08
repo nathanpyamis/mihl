@@ -1,0 +1,29 @@
+{% extends "app_base.html" %}
+{% block title %}Hiring pipeline{% endblock %}
+{% block page_title %}Hiring pipeline{% endblock %}
+{% block crumb %}Hiring pipeline{% endblock %}
+{% block content %}
+<p class="downloads">Download:
+  Review list <a class="btn small ghost" href="{% url 'ats_export' %}?list=review&download=pdf&vacancy={{ vacancy }}">PDF</a> <a class="btn small ghost" href="{% url 'ats_export' %}?list=review&download=csv&vacancy={{ vacancy }}">CSV</a>
+  · Final list <a class="btn small ghost" href="{% url 'ats_export' %}?list=final&download=pdf&vacancy={{ vacancy }}">PDF</a> <a class="btn small ghost" href="{% url 'ats_export' %}?list=final&download=csv&vacancy={{ vacancy }}">CSV</a></p>
+<form method="get" class="filters">
+  <label>Vacancy
+    <select name="vacancy"><option value="">All vacancies</option>
+      {% for v in vacancies %}<option value="{{ v.pk }}"{% if vacancy == v.pk|stringformat:"s" %} selected{% endif %}>{{ v.title }}</option>{% endfor %}
+    </select></label>
+  <button class="btn small" type="submit">Filter</button>
+</form>
+<div class="board">
+  {% for col in columns %}
+  <section class="col"><h2>{{ col.label }} <span class="muted">{{ col.cards|length }}</span></h2>
+    {% for a in col.cards %}
+    <a class="ticket" href="{% url 'ats_detail' a.pk %}">
+      <strong>{{ a.member.full_name }}</strong>
+      <span class="muted">{{ a.vacancy.title }}</span>
+      <span class="muted">{{ a.created_at|date:"j M" }}{% if a.avg_score %} · score {{ a.avg_score|floatformat:1 }}/15{% else %} · not scored{% endif %}</span>
+    </a>
+    {% empty %}<p class="muted">Nobody here.</p>{% endfor %}
+  </section>
+  {% endfor %}
+</div>
+{% endblock %}

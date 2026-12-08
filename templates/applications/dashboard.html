@@ -1,0 +1,38 @@
+{% extends "app_base.html" %}
+{% load humanize money %}
+{% block title %}Dashboard{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+{% block crumb %}Dashboard{% endblock %}
+{% block content %}
+<section class="welcome">
+  <div class="txt">
+    <h2>Welcome back, {{ user.first_name|default:user.email }}</h2>
+    <p class="muted">{{ welcome.subtitle }}</p>
+    <div class="figs">
+      {% for f in welcome.figs %}
+        <div class="fig"><strong>{% if f.money %}{{ f.value|kina:2 }}{% else %}{{ f.value }}{% endif %}</strong><span class="muted">{{ f.label }}</span></div>
+      {% endfor %}
+    </div>
+  </div>
+  <div class="art" aria-hidden="true">
+    <svg viewBox="0 0 300 170" focusable="false">
+      <circle cx="238" cy="46" r="24" fill="#e3a72f"/>
+      <path d="M0 140C50 112 96 134 150 106s104-26 150-48V170H0z" fill="#0b4a50" opacity=".14"/>
+      <rect x="132" y="104" width="24" height="66" rx="4" fill="#1a7d86"/>
+      <rect x="164" y="80" width="24" height="90" rx="4" fill="#0b4a50"/>
+      <rect x="196" y="98" width="24" height="72" rx="4" fill="#1a7d86"/>
+      <rect x="228" y="64" width="24" height="106" rx="4" fill="#0b4a50"/>
+      <rect x="260" y="40" width="24" height="130" rx="4" fill="#e3a72f"/>
+    </svg>
+  </div>
+</section>
+
+{% if onboarding %}{% include "dashboard/_onboarding.html" %}{% endif %}
+{% if investor %}{% include "dashboard/_investor.html" %}{% endif %}
+{% if member %}{% include "dashboard/_member.html" %}{% endif %}
+{% if reviewer %}{% include "dashboard/_reviewer.html" %}{% endif %}
+{% if recruiter %}{% include "dashboard/_recruiter.html" %}{% endif %}
+{% if share_apps %}<section class="box"><div class="box-h"><h2>My share applications</h2><a href="{% url 'my_shares' %}">View all</a></div>
+  <div class="tbl"><table><tbody>{% for s in share_apps %}<tr><td>{{ s.reference }}</td><td>{{ s.number_of_shares }} shares</td><td><span class="badge {% if s.status == 'approved' or s.status == 'completed' %}approved{% elif s.status == 'disapproved' %}rejected{% endif %}">{{ s.get_status_display }}</span></td><td><a href="{% url 'share_detail' s.pk %}">Open</a></td></tr>{% endfor %}</tbody></table></div></section>{% endif %}
+{% if is_board %}<section class="box"><div class="box-h"><h2>Board</h2><a href="{% url 'board_overview' %}">Open the Board overview</a></div></section>{% endif %}
+{% endblock %}

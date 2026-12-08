@@ -1,0 +1,47 @@
+{% extends "app_base.html" %}
+{% block title %}Feed{% endblock %}
+{% block page_title %}Feed{% endblock %}
+{% block crumb %}Feed{% endblock %}
+{% block content %}
+<form method="get" class="filters">
+  <label>Show
+    <select name="show">
+      <option value="all"{% if show == "all" %} selected{% endif %}>Everything</option>
+      <option value="openings"{% if show == "openings" %} selected{% endif %}>Openings</option>
+      <option value="news"{% if show == "news" %} selected{% endif %}>News and notices</option>
+    </select></label>
+  <button class="btn small" type="submit">Filter</button>
+  {% if user.can_post_news %}<a class="btn small ghost" href="{% url 'post_news' %}">Post news or a notice</a>{% endif %}
+  {% if user.is_recruiter %}<a class="btn small ghost" href="{% url 'opening_create' %}">Post an opening</a>{% endif %}
+</form>
+
+{% for item in page %}
+  {% if item.type == "opening" %}{% with o=item.object %}
+  <article class="card feed-item">
+    <p class="muted"><span class="badge approved">Opening</span> {{ item.when|date:"j M Y, H:i" }} · posted by {{ item.poster }}</p>
+    <h2>{{ o.title }}</h2>
+    <p class="muted">{{ o.department.name }} · {{ o.location }} · {{ o.get_level_display }} · {{ o.get_employment_type_display }} · {{ o.get_audience_display }}</p>
+    <p>{{ o.description|truncatewords:40 }}</p>
+    <p><strong>{% if o.closes_on %}Applications close {{ o.closes_on|date:"l j F Y" }}{% else %}No closing date{% endif %}</strong></p>
+    {% if can_apply %}<a class="btn small" href="{% url 'vacancy_detail' o.pk %}">View and apply</a>{% endif %}
+    {% if user.is_recruiter %}<a class="btn small ghost" href="{% url 'opening_edit' o.pk %}">Edit</a>{% endif %}
+  </article>
+  {% endwith %}{% else %}{% with p=item.object %}
+  <article class="card feed-item">
+    <p class="muted"><span class="badge">{{ p.get_kind_display }}</span> {{ item.when|date:"j M Y, H:i" }} · posted by {{ item.poster }}</p>
+    <h2>{{ p.title }}</h2>
+    {% if p.kind == "meeting" and p.meeting_at %}<p><strong>{{ p.meeting_at|date:"l j F Y, g:i a" }}</strong>{% if p.meeting_location %} · {{ p.meeting_location }}{% endif %}</p>{% endif %}
+    <div>{{ p.body|linebreaks }}</div>
+    {% if p.attachment %}<p><a href="{% url 'news_attachment' p.pk %}">Download attachment (PDF)</a></p>{% endif %}
+  </article>
+  {% endwith %}{% endif %}
+{% empty %}<p class="muted">Nothing here yet.</p>{% endfor %}
+
+{% if page.has_other_pages %}
+<p class="pager">
+  {% if page.has_previous %}<a href="?show={{ show }}&page={{ page.previous_page_number }}">Newer</a>{% endif %}
+  Page {{ page.number }} of {{ page.paginator.num_pages }}
+  {% if page.has_next %}<a href="?show={{ show }}&page={{ page.next_page_number }}">Older</a>{% endif %}
+</p>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,50 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Morobe Investment Holdings Limited{% endblock %}</title>
+<meta name="description" content="{% block description %}Building Value Through Strategic Investments{% endblock %}">
+<link rel="icon" href="{% static 'img/favicon.ico' %}" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="{% static 'img/favicon-32.png' %}">
+<link rel="apple-touch-icon" href="{% static 'img/apple-touch-icon.png' %}">
+<link rel="stylesheet" href="{% static 'css/site.css' %}">
+<style>:root{--hero-img:url("{% static 'img/wafi-golpu.jpg' %}")}</style>
+</head>
+<body>
+{% with current=request.resolver_match.url_name %}
+<div class="top"><div class="w">
+  <span>Suite 11, First Floor, Lae Post Office, Lae, Morobe Province</span>
+  <span><a href="mailto:info@morobeinvestment.com.pg">info@morobeinvestment.com.pg</a> &nbsp;|&nbsp; <a href="tel:+6754720073">+675 4720073</a></span>
+</div></div>
+<header class="site"><div class="w">
+  <a class="logo" href="{% url 'home' %}"><img src="{% static 'img/logo.png' %}" alt="" width="44" height="39"><span>MIHL<b>.</b></span></a>
+  <button class="burger" type="button" aria-expanded="false" aria-controls="mainnav">Menu</button>
+  <nav class="mainnav" id="mainnav" aria-label="Main">
+    <a href="{% url 'home' %}"{% if current == 'home' %} class="on" aria-current="page"{% endif %}>Home</a>
+    <a href="{% url 'about' %}"{% if current == 'about' %} class="on" aria-current="page"{% endif %}>About</a>
+    <a href="{% url 'investment' %}"{% if current == 'investment' %} class="on" aria-current="page"{% endif %}>Investment</a>
+    <a href="{% url 'services' %}"{% if current == 'services' %} class="on" aria-current="page"{% endif %}>Services</a>
+    <a href="#contact">Contact</a>
+  </nav>
+  {% if user.is_authenticated %}
+    <a class="btn hdr-cta" href="{% url 'dashboard' %}">My portal</a>
+  {% else %}
+    <a class="btn hdr-cta" href="{% url 'login' %}">Membership</a>
+  {% endif %}
+</div></header>
+{% endwith %}
+
+{% if messages %}<div class="msgs">{% for m in messages %}<p class="msg {{ m.tags }}">{{ m }}</p>{% endfor %}</div>{% endif %}
+
+<main>
+{% block content %}{% endblock %}
+</main>
+
+{% include "_footer.html" %}
+<script>
+(function(){var b=document.querySelector('.burger'),n=document.getElementById('mainnav');
+if(b&&n){b.addEventListener('click',function(){var o=n.classList.toggle('open');b.setAttribute('aria-expanded',o?'true':'false');});}})();
+</script>
+</body>
+</html>

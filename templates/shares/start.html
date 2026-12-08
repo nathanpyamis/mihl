@@ -1,0 +1,18 @@
+{% extends "app_base.html" %}
+{% block title %}Buy shares{% endblock %}
+{% block page_title %}Buy MIHL shares{% endblock %}
+{% block crumb %}<a href="{% url 'my_shares' %}">Shares</a> / Apply{% endblock %}
+{% block content %}
+<p class="muted">Fill in the application form first. The Board approves it before any payment. Once it is approved, the office gives you the account name and number to pay into.</p>
+<div class="grid2">
+  <a class="card pick" href="{% url 'share_apply' 'personal' %}">
+    <h2>Personal purchase</h2>
+    <p>You are buying shares in your own name.</p>
+  </a>
+  <a class="card pick" href="{% url 'share_apply' 'group' %}">
+    <h2>Group or enterprise purchase</h2>
+    <p>A business, company, group or organisation is buying shares. Have your IPA registration number ready.</p>
+  </a>
+</div>
+{% if my_count %}<p><a href="{% url 'my_shares' %}">See my share applications ({{ my_count }})</a></p>{% endif %}
+{% endblock %}

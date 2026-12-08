@@ -1,0 +1,48 @@
+{% extends "app_base.html" %}
+{% block title %}Review queue{% endblock %}
+{% block page_title %}Review queue{% endblock %}
+{% block crumb %}Review queue{% endblock %}
+{% block content %}
+<form method="get" class="filters">
+  <label>Status
+    <select name="status">
+      <option value="open"{% if status == "open" %} selected{% endif %}>Open for review</option>
+      <option value="all"{% if status == "all" %} selected{% endif %}>All</option>
+      {% for value, label in statuses %}<option value="{{ value }}"{% if status == value %} selected{% endif %}>{{ label }}</option>{% endfor %}
+    </select>
+  </label>
+  <label>Type
+    <select name="type">
+      <option value="">All types</option>
+      {% for value, label in types %}<option value="{{ value }}"{% if kind == value %} selected{% endif %}>{{ label }}</option>{% endfor %}
+    </select>
+  </label>
+  <button class="btn small" type="submit">Filter</button>
+</form>
+
+<div class="box tbl"><table>
+  <thead><tr><th>Applicant</th><th>Type</th><th>Status</th><th>Approvals</th><th>Submitted</th><th></th></tr></thead>
+  <tbody>
+  {% for a in page %}
+    <tr>
+      <td>{{ a.full_name }}<br><span class="muted">{{ a.applicant.email }}</span></td>
+      <td>{{ a.get_application_type_display }}</td>
+      <td><span class="badge {{ a.status }}">{{ a.get_status_display }}</span></td>
+      <td>{{ a.approval_count }}</td>
+      <td>{{ a.created_at|date:"j M Y" }}</td>
+      <td><a class="btn small" href="{% url 'review_detail' a.pk %}">Open</a></td>
+    </tr>
+  {% empty %}
+    <tr><td colspan="6" class="muted">No applications match these filters.</td></tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+
+{% if page.has_other_pages %}
+<p class="pager">
+  {% if page.has_previous %}<a href="?status={{ status }}&type={{ kind }}&page={{ page.previous_page_number }}">Previous</a>{% endif %}
+  Page {{ page.number }} of {{ page.paginator.num_pages }}
+  {% if page.has_next %}<a href="?status={{ status }}&type={{ kind }}&page={{ page.next_page_number }}">Next</a>{% endif %}
+</p>
+{% endif %}
+{% endblock %}

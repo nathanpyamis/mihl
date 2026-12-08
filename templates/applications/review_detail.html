@@ -1,0 +1,45 @@
+{% extends "app_base.html" %}
+{% block title %}Review: {{ application.full_name }}{% endblock %}
+{% block page_title %}{{ application.full_name }}{% endblock %}
+{% block crumb %}Review: {{ application.full_name }}{% endblock %}
+{% block content %}
+<p><a href="{% url 'review_queue' %}">Back to the queue</a></p>
+<p><span class="badge {{ application.status }}">{{ application.get_status_display }}</span>
+   <span class="muted">{{ application.get_application_type_display }} · round {{ application.round }} · {{ approvals_required }} approval{{ approvals_required|pluralize }} needed</span></p>
+
+<div class="cols">
+  <div>
+    <div class="card"><h2>Details</h2>
+      <dl>{% for label, value in application.summary_rows %}<dt>{{ label }}</dt><dd>{{ value|linebreaksbr }}</dd>{% endfor %}</dl>
+      <p class="muted">Account: {{ application.applicant.email }}</p>
+    </div>
+    <div class="card"><h2>Documents</h2>
+      <ul>{% for d in documents %}<li>{{ d.get_doc_type_display }}: <a href="{% url 'document_download' d.pk %}" target="_blank" rel="noopener">{{ d.original_name|default:"View PDF" }}</a></li>{% empty %}<li>No documents.</li>{% endfor %}</ul>
+    </div>
+  </div>
+  <div>
+    <div class="card"><h2>Your decision</h2>
+      {% if application.is_reviewable %}
+      <form method="post" novalidate>
+        {% csrf_token %}
+        {% if form.non_field_errors %}<p class="err">{{ form.non_field_errors }}</p>{% endif %}
+        {% for field in form %}{% include "_field.html" %}{% endfor %}
+        <button class="btn" type="submit">Save decision</button>
+      </form>
+      {% else %}
+        <p class="muted">This application is not open for review ({{ application.get_status_display|lower }}).</p>
+      {% endif %}
+    </div>
+    <div class="card"><h2>Committee record</h2>
+      {% for r in reviews %}
+        <div class="vote">
+          <strong>{{ r.reviewer }}</strong> <span class="badge {{ r.decision }}">{{ r.get_decision_display }}</span>
+          <span class="muted">round {{ r.round }} · {{ r.updated_at|date:"j M Y H:i" }}</span>
+          {% if r.comment %}<p>{{ r.comment|linebreaksbr }}</p>{% endif %}
+          {% if r.message_to_applicant %}<p class="muted">To applicant: {{ r.message_to_applicant|linebreaksbr }}</p>{% endif %}
+        </div>
+      {% empty %}<p class="muted">No votes yet.</p>{% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

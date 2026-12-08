@@ -1,0 +1,25 @@
+<div class="kpis">
+  <div class="kpi"><span class="ico b">{% include "_icon.html" with n="briefcase" %}</span><span class="lbl">Open vacancies</span><strong>{{ member.open_count }}</strong><a class="more" href="{% url 'job_board' %}">Open the job board</a></div>
+  <div class="kpi"><span class="ico g">{% include "_icon.html" with n="list" %}</span><span class="lbl">My applications</span><strong>{{ member.application_count }}</strong><a class="more" href="{% url 'my_applications' %}">See status</a></div>
+  <div class="kpi"><span class="ico">{% include "_icon.html" with n="file" %}</span><span class="lbl">Documents on file</span><strong>{{ member.document_count }}</strong><a class="more" href="{% url 'member_profile' %}">Update profile</a></div>
+  <div class="kpi"><span class="ico b">{% include "_icon.html" with n="globe" %}</span><span class="lbl">Portfolio links</span><strong>{{ member.link_count }}</strong><a class="more" href="{% url 'member_profile' %}">Add links</a></div>
+</div>
+
+<section class="box">
+  <div class="box-h"><h2>My applications</h2><a class="btn small ghost" href="{% url 'job_board' %}">Find a vacancy</a></div>
+  <div class="tbl"><table>
+    <thead><tr><th>Vacancy</th><th>Department</th><th>Applied</th><th>Status</th></tr></thead>
+    <tbody>{% for a in member.applications %}
+      <tr><td><a href="{% url 'vacancy_detail' a.vacancy.pk %}">{{ a.vacancy.title }}</a></td><td>{{ a.vacancy.department.name }}</td><td>{{ a.created_at|date:"j M Y" }}</td><td><span class="badge {{ a.stage }}">{{ a.get_stage_display }}</span></td></tr>
+    {% empty %}<tr><td colspan="4" class="muted">You haven’t applied for any vacancies yet.</td></tr>{% endfor %}</tbody>
+  </table></div>
+</section>
+
+<section class="box">
+  <div class="box-h"><h2>Latest vacancies</h2><a href="{% url 'job_board' %}">View all</a></div>
+  <ul class="rows">
+    {% for v in member.latest_vacancies %}
+      <li><span class="dot">{{ v.department.name|first }}</span><div class="main"><strong><a href="{% url 'vacancy_detail' v.pk %}">{{ v.title }}</a></strong><small>{{ v.department.name }} · {{ v.location }} · {{ v.get_level_display }}</small></div>{% if v.closes_on %}<span class="when">Closes {{ v.closes_on|date:"j M" }}</span>{% endif %}</li>
+    {% empty %}<li class="empty">No vacancies are open right now.</li>{% endfor %}
+  </ul>
+</section>

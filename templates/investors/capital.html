@@ -1,0 +1,49 @@
+{% extends "app_base.html" %}
+{% load humanize money %}
+{% block title %}Capital and funding{% endblock %}
+{% block page_title %}Capital calls and funding{% endblock %}
+{% block crumb %}Capital and funding{% endblock %}
+{% block content %}
+<div class="stats"><div class="stat"><span class="muted">Total outstanding commitments</span><strong>{{ funding.total_outstanding|kina:2 }}</strong></div></div>
+
+{% for row in funding.rows %}
+<div class="card">
+  <h2>{{ row.commitment.title }}</h2>
+  <p>Committed <strong>{{ row.commitment.committed_amount|kina:2 }}</strong> · Paid <strong>{{ row.paid|kina:2 }}</strong> · Outstanding <strong>{{ row.outstanding|kina:2 }}</strong></p>
+  {% if row.calls %}
+  <table>
+    <thead><tr><th>Call</th><th>Due</th><th>Amount</th><th>Remaining</th><th>Status</th></tr></thead>
+    <tbody>{% for c in row.calls %}
+      <tr><td>{{ c.call.notes|default:"Capital call" }}</td><td>{{ c.call.due_date|date:"j M Y" }}</td><td>{{ c.call.amount|kina:2 }}</td><td>{{ c.remaining|kina:2 }}</td>
+          <td><span class="badge {% if c.state == 'Overdue' %}rejected{% elif c.state == 'Paid' %}approved{% endif %}">{{ c.state }}</span></td></tr>
+    {% endfor %}</tbody>
+  </table>
+  {% else %}<p class="muted">No capital calls yet.</p>{% endif %}
+</div>
+{% empty %}
+<div class="card"><p class="muted">You have no commitments recorded yet. MIHL will add them after your agreement is signed.</p></div>
+{% endfor %}
+
+{% if funding.rows %}
+<div class="card"><h2>Make a deposit</h2>
+  <p class="muted">{{ instructions }}</p>
+  <form method="post" enctype="multipart/form-data" novalidate>
+    {% csrf_token %}
+    {% if form.non_field_errors %}<p class="err">{{ form.non_field_errors }}</p>{% endif %}
+    {% for field in form %}{% include "_field.html" %}{% endfor %}
+    <button class="btn" type="submit">Submit deposit</button>
+  </form>
+</div>
+{% endif %}
+
+<div class="card"><h2>Your deposits</h2>
+  <table>
+    <thead><tr><th>Date</th><th>Commitment</th><th>Amount</th><th>Reference</th><th>Status</th><th></th></tr></thead>
+    <tbody>{% for d in deposits %}
+      <tr><td>{{ d.created_at|date:"j M Y" }}</td><td>{{ d.commitment.title }}</td><td>{{ d.amount|kina:2 }}</td><td>{{ d.bank_reference }}</td>
+          <td><span class="badge {% if d.status == 'confirmed' %}approved{% elif d.status == 'rejected' %}rejected{% endif %}">{{ d.get_status_display }}</span></td>
+          <td>{% if d.proof %}<a href="{% url 'deposit_proof' d.pk %}">Proof</a>{% endif %}</td></tr>
+    {% empty %}<tr><td colspan="6" class="muted">No deposits yet.</td></tr>{% endfor %}</tbody>
+  </table>
+</div>
+{% endblock %}

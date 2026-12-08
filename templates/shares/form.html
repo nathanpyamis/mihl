@@ -1,0 +1,43 @@
+{% extends "forms/split_base.html" %}
+{% block title %}Share application{% endblock %}
+{% block lead %}Buy shares in{% endblock %}
+{% block heading %}MIHL{% endblock %}
+{% block intro %}{{ label }}. Please fill out this form for approval before doing any payment. The Board decides, and the office then gives you the account name and number.{% endblock %}
+{% block needs_title %}Before you start{% endblock %}
+{% block needs %}
+  {% if kind == "group" %}<li>{% include "forms/_svg.html" with n="check" %}Your IPA registration number.</li>
+  <li>{% include "forms/_svg.html" with n="check" %}A contact person and phone numbers.</li>{% else %}<li>{% include "forms/_svg.html" with n="check" %}Your village, ward, LLG and district (father and mother).</li>
+  <li>{% include "forms/_svg.html" with n="check" %}Your phone number and postal address.</li>{% endif %}
+  <li>{% include "forms/_svg.html" with n="check" %}How many shares, and the total value.</li>
+  <li>{% include "forms/_svg.html" with n="check" %}Do not pay until you are approved.</li>
+{% endblock %}
+{% block form %}
+<form method="post" novalidate id="steps" data-wizard>
+  {% csrf_token %}
+  {% if form.non_field_errors %}<p class="err">{{ form.non_field_errors }}</p>{% endif %}
+  <div class="wrapper show-section">
+    <section class="steps step-1" data-title="{% if kind == 'group' %}Business{% else %}About you{% endif %}">
+      <div class="steps-inner">
+        <div class="main-heading"><span class="highlighted">{% if kind == "group" %}The business or{% else %}About{% endif %}</span> {% if kind == "group" %}organisation{% else %}you{% endif %}</div>
+        <div class="scroll-form">{% for field in form.identity_fields %}{% include "forms/_tfield.html" %}{% endfor %}</div>
+        <div class="next-prev"><span></span><button type="button" class="next">Next Step{% include "forms/_svg.html" with n="right" %}</button></div>
+      </div>
+    </section>
+    <section class="steps step-2" data-title="Contact">
+      <div class="steps-inner">
+        <div class="main-heading"><span class="highlighted">How to</span> reach {% if kind == "group" %}you{% else %}you{% endif %}</div>
+        <div class="scroll-form">{% for field in form.contact_fields %}{% include "forms/_tfield.html" %}{% endfor %}</div>
+        <div class="next-prev"><button type="button" class="prev" aria-label="Back">{% include "forms/_svg.html" with n="left" %}</button><button type="button" class="next">Next Step{% include "forms/_svg.html" with n="right" %}</button></div>
+      </div>
+    </section>
+    <section class="steps step-3" data-title="Shares">
+      <div class="steps-inner">
+        <div class="main-heading"><span class="highlighted">Shares and</span> payment</div>
+        <p class="note-box">Do not pay yet. If the Board approves, the office gives you the account name and number to pay into.</p>
+        <div class="scroll-form">{% for field in form.share_fields %}{% include "forms/_tfield.html" %}{% endfor %}</div>
+        <div class="next-prev"><button type="button" class="prev" aria-label="Back">{% include "forms/_svg.html" with n="left" %}</button><button type="submit" class="apply">{% if editing %}Save changes{% else %}Send to the Board{% endif %}{% include "forms/_svg.html" with n="right" %}</button></div>
+      </div>
+    </section>
+  </div>
+</form>
+{% endblock %}

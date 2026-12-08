@@ -1,0 +1,25 @@
+{% extends "app_base.html" %}
+{% block title %}Share applications{% endblock %}
+{% block page_title %}Share applications{% endblock %}
+{% block crumb %}Share applications{% endblock %}
+{% block content %}
+<form method="get" class="filters">
+  <label>Status
+    <select name="status"><option value="">All</option>{% for v, l in statuses %}<option value="{{ v }}"{% if status == v %} selected{% endif %}>{{ l }}</option>{% endfor %}</select></label>
+  <label>Type
+    <select name="kind"><option value="">All</option>{% for v, l in kinds %}<option value="{{ v }}"{% if kind == v %} selected{% endif %}>{{ l }}</option>{% endfor %}</select></label>
+  <button class="btn small" type="submit">Filter</button>
+</form>
+<section class="box">
+  <div class="box-h"><h2>{{ applications|length }} application{{ applications|length|pluralize }} · {{ total_shares }} shares · K{{ total_value|floatformat:2 }}</h2>
+    <span class="downloads"><a class="btn small" href="?{{ query }}&download=pdf">Download PDF</a> <a class="btn small ghost" href="?{{ query }}&download=csv">Download CSV</a></span></div>
+  <div class="tbl"><table>
+    <thead><tr><th>Reference</th><th>Applicant</th><th>Type</th><th>Shares</th><th>Status</th><th>Sent</th><th></th></tr></thead>
+    <tbody>{% for s in applications %}
+      <tr><td>{{ s.reference }}</td><td>{{ s.display_name }}<br><span class="muted">{{ s.email }}</span></td><td>{{ s.get_kind_display }}</td><td>{{ s.number_of_shares }}</td>
+          <td><span class="badge {% if s.status == 'approved' or s.status == 'completed' %}approved{% elif s.status == 'disapproved' %}rejected{% endif %}">{{ s.get_status_display }}</span></td>
+          <td>{{ s.created_at|date:"j M Y" }}</td><td><a href="{% url 'share_detail' s.pk %}">Open</a></td></tr>
+    {% empty %}<tr><td colspan="7" class="muted">No applications match.</td></tr>{% endfor %}</tbody>
+  </table></div>
+</section>
+{% endblock %}

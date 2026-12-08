@@ -1,0 +1,21 @@
+{% extends "app_base.html" %}
+{% block title %}{% if editing %}Edit opening{% else %}New opening{% endif %}{% endblock %}
+{% block page_title %}{% if editing %}Edit opening{% else %}Post an opening{% endif %}{% endblock %}
+{% block crumb %}<a href="{% url 'openings_manage' %}">Openings</a> / {% if editing %}Edit{% else %}New{% endif %}{% endblock %}
+{% block content %}
+<form method="post" novalidate class="stack">
+  {% csrf_token %}
+  {% if form.non_field_errors %}<p class="err">{{ form.non_field_errors }}</p>{% endif %}
+  <fieldset><legend>The role</legend>
+    {% for field in form %}{% if field.name in "title department new_department location level employment_type" %}{% include "_field.html" %}{% endif %}{% endfor %}
+  </fieldset>
+  <fieldset><legend>Who can apply and when</legend>
+    {% for field in form %}{% if field.name in "audience closes_on status" %}{% include "_field.html" %}{% endif %}{% endfor %}
+  </fieldset>
+  <fieldset><legend>Details</legend>
+    {% for field in form %}{% if field.name in "description requirements" %}{% include "_field.html" %}{% endif %}{% endfor %}
+  </fieldset>
+  <button class="btn" type="submit">{% if editing %}Save opening{% else %}Post opening{% endif %}</button>
+  <a class="btn ghost" href="{% url 'openings_manage' %}">Cancel</a>
+</form>
+{% endblock %}

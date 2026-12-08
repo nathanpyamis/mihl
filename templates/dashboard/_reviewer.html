@@ -1,0 +1,15 @@
+<div class="kpis">
+  <div class="kpi"><span class="ico">{% include "_icon.html" with n="clock" %}</span><span class="lbl">Awaiting review</span><strong>{{ reviewer.waiting }}</strong><a class="more" href="{% url 'review_queue' %}">Open review queue</a></div>
+  <div class="kpi"><span class="ico b">{% include "_icon.html" with n="file" %}</span><span class="lbl">More information requested</span><strong>{{ reviewer.info_requested }}</strong></div>
+  <div class="kpi"><span class="ico g">{% include "_icon.html" with n="check" %}</span><span class="lbl">Approved</span><strong>{{ reviewer.approved }}</strong></div>
+  <div class="kpi"><span class="ico r">{% include "_icon.html" with n="x" %}</span><span class="lbl">Not approved</span><strong>{{ reviewer.rejected }}</strong></div>
+</div>
+<section class="box">
+  <div class="box-h"><h2>Next in the review queue</h2><a href="{% url 'review_queue' %}">View all</a></div>
+  <div class="tbl"><table>
+    <thead><tr><th>Applicant</th><th>Type</th><th>Status</th><th>Submitted</th><th></th></tr></thead>
+    <tbody>{% for a in reviewer.queue %}
+      <tr><td>{{ a.full_name }}<br><span class="muted">{{ a.applicant.email }}</span></td><td>{{ a.get_application_type_display }}</td><td><span class="badge {{ a.status }}">{{ a.get_status_display }}</span></td><td>{{ a.created_at|date:"j M Y" }}</td><td><a class="btn small" href="{% url 'review_detail' a.pk %}">Review</a></td></tr>
+    {% empty %}<tr><td colspan="5" class="muted">Nothing is waiting for review.</td></tr>{% endfor %}</tbody>
+  </table></div>
+</section>

@@ -1,0 +1,27 @@
+{% extends "app_base.html" %}
+{% block title %}Job board{% endblock %}
+{% block page_title %}Open vacancies{% endblock %}
+{% block crumb %}Job board{% endblock %}
+{% block content %}
+<form method="get" class="filters">
+  <label>Department
+    <select name="department"><option value="">All departments</option>
+      {% for d in departments %}<option value="{{ d.pk }}"{% if department == d.pk|stringformat:"s" %} selected{% endif %}>{{ d.name }}</option>{% endfor %}
+    </select></label>
+  <label>Location
+    <select name="location"><option value="">All locations</option>
+      {% for l in locations %}<option value="{{ l }}"{% if location == l %} selected{% endif %}>{{ l }}</option>{% endfor %}
+    </select></label>
+  <label>Experience level
+    <select name="level"><option value="">Any level</option>
+      {% for value, label in levels %}<option value="{{ value }}"{% if level == value %} selected{% endif %}>{{ label }}</option>{% endfor %}
+    </select></label>
+  <button class="btn small" type="submit">Filter</button>
+</form>
+{% for v in vacancies %}
+<a class="card pick" href="{% url 'vacancy_detail' v.pk %}">
+  <h2>{{ v.title }} {% if v.pk in applied_ids %}<span class="badge approved">Applied</span>{% endif %}</h2>
+  <p class="muted">{{ v.department.name }} · {{ v.location }} · {{ v.get_level_display }} · {{ v.get_employment_type_display }}{% if v.closes_on %} · Closes {{ v.closes_on|date:"j M Y" }}{% endif %}</p>
+</a>
+{% empty %}<p class="muted">No vacancies match these filters.</p>{% endfor %}
+{% endblock %}

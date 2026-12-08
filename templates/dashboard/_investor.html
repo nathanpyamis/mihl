@@ -1,0 +1,72 @@
+{% load humanize money %}
+{% with s=investor.s %}
+<div class="kpis">
+  <div class="kpi"><span class="ico b">{% include "_icon.html" with n="briefcase" %}</span><span class="lbl">Total capital invested</span><strong>{{ s.invested|kina:2 }}</strong><span class="muted">across {{ investor.holding_count }} holding{{ investor.holding_count|pluralize }}</span></div>
+  <div class="kpi"><span class="ico g">{% include "_icon.html" with n="trend" %}</span><span class="lbl">Current value</span><strong>{{ s.value|kina:2 }}</strong>
+    {% if s.gain_pct is not None %}<span class="delta {% if s.gain >= 0 %}up{% else %}down{% endif %}">{% if s.gain >= 0 %}+{% endif %}{{ s.gain_pct|floatformat:1 }}% on capital</span>{% endif %}</div>
+  <div class="kpi"><span class="lbl">Asset allocation</span>
+    {% if s.allocation %}<div class="mini"><div class="donut" role="img" aria-label="Asset allocation" style="background: {{ s.donut }}"></div>
+      <ul class="legend">{% for a in s.allocation|slice:":3" %}<li><i style="background: {{ a.color }}"></i>{{ a.label }} {{ a.pct }}%</li>{% endfor %}</ul></div>
+    {% else %}<span class="muted">No holdings yet</span>{% endif %}</div>
+  <div class="kpi"><span class="ico">{% include "_icon.html" with n="coins" %}</span><span class="lbl">Outstanding commitments</span><strong>{{ investor.outstanding|kina:2 }}</strong><a class="more" href="{% url 'capital' %}">Capital and funding</a></div>
+</div>
+{% endwith %}
+
+<section class="box">
+  <div class="box-h"><h2>Portfolio value</h2>
+    <div class="pills">{% for key, label in investor.ranges %}<a href="?range={{ key }}"{% if investor.range_key == key %} class="on" aria-current="true"{% endif %}>{{ label }}</a>{% endfor %}</div>
+  </div>
+  <div class="box-b chart-wrap">
+    {% with c=investor.chart %}
+    {% if c %}
+    <svg class="chart bars" viewBox="0 0 {{ c.width }} {{ c.height }}" role="img" aria-label="Total portfolio value on each valuation date">
+      <g class="grid">{% for t in c.ticks %}<line x1="{{ c.left }}" x2="{{ c.right }}" y1="{{ t.y }}" y2="{{ t.y }}"/><text x="{{ c.tick_x }}" y="{{ t.y }}" text-anchor="end" dominant-baseline="middle">{{ t.label }}</text>{% endfor %}</g>
+      {% for b in c.bars %}<rect x="{{ b.x }}" y="{{ b.y }}" width="{{ b.w }}" height="{{ b.h }}" rx="3"><title>{{ b.label }}: {{ b.value|kina:0 }}</title></rect>{% if b.show %}<text x="{{ b.lx }}" y="{{ c.label_y }}" text-anchor="middle">{{ b.label }}</text>{% endif %}{% endfor %}
+    </svg>
+    {% else %}<p class="empty">The chart appears once valuation dates are recorded for your portfolio.</p>{% endif %}
+    {% endwith %}
+  </div>
+</section>
+
+<section class="box">
+  <div class="box-b">
+    <div class="big"><strong>{{ investor.paid_pct }}%</strong><span class="chip">of commitments paid</span></div>
+    {% if investor.has_commitments %}
+      <p class="muted" style="margin:6px 0 14px">{{ investor.paid|kina:2 }} paid of {{ investor.committed|kina:2 }} committed</p>
+      <div class="track" role="img" aria-label="{{ investor.paid_pct }} percent of commitments paid"><div class="fill" style="width: {{ investor.paid_pct }}%"></div></div>
+    {% else %}
+      <p class="muted" style="margin:6px 0 0">No commitments recorded yet.</p>
+    {% endif %}
+  </div>
+</section>
+
+<section class="box">
+  <div class="box-h"><h2>Holdings</h2><a class="btn small ghost" href="{% url 'investor_dashboard' %}">Open portfolio</a></div>
+  <div class="tbl"><table>
+    <thead><tr><th>Holding</th><th>Asset class</th><th>Invested</th><th>Current value</th><th>Gain or loss</th></tr></thead>
+    <tbody>{% for r in investor.holding_rows %}
+      <tr><td>{{ r.h.name }}</td><td>{{ r.h.get_asset_class_display }}</td><td>{{ r.h.amount_invested|kina:2 }}</td><td>{{ r.h.current_value|kina:2 }}</td>
+          <td class="{% if r.gain >= 0 %}up{% else %}down{% endif %}">{{ r.gain|kina:2 }}</td></tr>
+    {% empty %}<tr><td colspan="5" class="muted">No holdings recorded yet.</td></tr>{% endfor %}</tbody>
+  </table></div>
+  <div class="box-f"><span>Showing {{ investor.holding_rows|length }} of {{ investor.holding_count }} holding{{ investor.holding_count|pluralize }}</span></div>
+</section>
+
+<div class="two">
+  <section class="box">
+    <div class="box-h"><h2>Asset allocation</h2></div>
+    <div class="box-b">
+      {% for a in investor.s.allocation %}
+        <div class="prog"><div class="t"><span>{{ a.label }}</span><span>{{ a.pct }}%</span></div><div class="track"><div class="fill" style="width: {{ a.pct }}%; background: {{ a.color }}"></div></div></div>
+      {% empty %}<p class="muted">No holdings recorded yet.</p>{% endfor %}
+    </div>
+  </section>
+  <section class="box">
+    <div class="box-h"><h2>News and updates</h2><a href="{% url 'news' %}">View all</a></div>
+    <ul class="rows">
+      {% for p in investor.news %}
+        <li><span class="dot">{{ p.get_kind_display|slice:":1" }}</span><div class="main"><strong>{{ p.title }}</strong><small>{{ p.get_kind_display }}</small></div><span class="when">{{ p.published_at|date:"j M" }}</span></li>
+      {% empty %}<li class="empty">No updates yet.</li>{% endfor %}
+    </ul>
+  </section>
+</div>

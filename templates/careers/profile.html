@@ -1,0 +1,43 @@
+{% extends "app_base.html" %}
+{% block title %}My profile{% endblock %}
+{% block page_title %}My profile{% endblock %}
+{% block crumb %}My profile{% endblock %}
+{% block content %}
+<div class="card"><h2>Your details</h2>
+  <dl>{% for label, value in member.summary_rows %}<dt>{{ label }}</dt><dd>{{ value|linebreaksbr }}</dd>{% endfor %}</dl>
+</div>
+
+<form method="post" enctype="multipart/form-data" novalidate class="stack">
+  {% csrf_token %}
+  <fieldset><legend>Documents (PDF only)</legend>
+    <p class="muted">Keep your CV current and add cover letters and certificates. Each file must be a PDF under 5 MB. Your CV and identification must stay on file.</p>
+    {{ docs.management_form }}
+    {% for err in docs.non_form_errors %}<p class="err">{{ err }}</p>{% endfor %}
+    {% for dform in docs %}
+      <div class="docrow">
+        {% for hidden in dform.hidden_fields %}{{ hidden }}{% endfor %}
+        {% if dform.non_field_errors %}<p class="err">{{ dform.non_field_errors }}</p>{% endif %}
+        {% include "_field.html" with field=dform.doc_type %}
+        {% if dform.instance.pk %}<p class="current">Current file: <a href="{% url 'document_download' dform.instance.pk %}" target="_blank" rel="noopener">{{ dform.instance.original_name|default:"View PDF" }}</a></p>{% endif %}
+        {% include "_field.html" with field=dform.file %}
+        {% if dform.instance.pk %}<label class="check">{{ dform.DELETE }} Remove this document</label>{% endif %}
+      </div>
+    {% endfor %}
+  </fieldset>
+
+  <fieldset><legend>Portfolio links</legend>
+    <p class="muted">Your website, LinkedIn, GitHub or other work samples.</p>
+    {{ links.management_form }}
+    {% for err in links.non_form_errors %}<p class="err">{{ err }}</p>{% endfor %}
+    {% for lform in links %}
+      <div class="docrow">
+        {% for hidden in lform.hidden_fields %}{{ hidden }}{% endfor %}
+        {% include "_field.html" with field=lform.label %}
+        {% include "_field.html" with field=lform.url %}
+        {% if lform.instance.pk %}<label class="check">{{ lform.DELETE }} Remove this link</label>{% endif %}
+      </div>
+    {% endfor %}
+  </fieldset>
+  <button class="btn" type="submit">Save profile</button>
+</form>
+{% endblock %}

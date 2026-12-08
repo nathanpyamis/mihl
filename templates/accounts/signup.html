@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Sign up | Morobe Investment Holdings Limited{% endblock %}
+{% block content %}
+<div class="auth"><div class="box">
+  <h1>Create your account</h1>
+  <p class="muted">Join the membership portal to apply as an investor or for a job.</p>
+  <form method="post" novalidate>
+    {% csrf_token %}
+    {% if form.non_field_errors %}<p class="err">{{ form.non_field_errors }}</p>{% endif %}
+    {% for field in form %}{% include "_field.html" %}{% endfor %}
+    <button class="btn" type="submit">Create account</button>
+  </form>
+  <p class="muted" style="margin-top:16px">Already have an account? <a href="{% url 'login' %}"><strong>Log in</strong></a></p>
+</div></div>
+{% endblock %}
